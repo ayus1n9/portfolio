@@ -19,42 +19,52 @@ function gaussian(x: number, mu: number, sigma: number) {
   return Math.exp(-0.5 * d * d);
 }
 
-// Sculpted 3D mountain heightfield with lush undulating peaks, valleys, and foreground knolls
+// Sculpted 3D mountain heightfield with dramatic highs, carved deep valleys, and undulating foreground knolls
 function mountainTerrainY(x: number, depthT: number): number {
   const u = x / SCENE_WIDTH;
 
-  const skylineHeight =
-    34 * gaussian(u, 0.02, 0.065) +
-    64 * gaussian(u, 0.14, 0.075) +
-    154 * gaussian(u, 0.305, 0.068) + // tall dramatic left mountain summit
-    82 * gaussian(u, 0.545, 0.085) + // mid rolling ridge
-    112 * gaussian(u, 0.725, 0.082) + // rounded peak cradling the rising globe
-    66 * gaussian(u, 0.925, 0.078);
+  const skylinePeaks =
+    38 * gaussian(u, 0.02, 0.055) +
+    88 * gaussian(u, 0.115, 0.058) +
+    178 * gaussian(u, 0.295, 0.058) + // towering left mountain peak
+    98 * gaussian(u, 0.545, 0.062) + // sharp-crested middle peak
+    126 * gaussian(u, 0.73, 0.068) + // prominent summit cradling the rising globe
+    88 * gaussian(u, 0.935, 0.064);
 
-  // Foreground foothill knolls + sinusoidal topographic waves for overlapping 3D curves
+  // Carved skyline valleys for stronger peak-to-trough contrast
+  const skylineValleys =
+    34 * gaussian(u, 0.435, 0.052) + // deep central pass
+    22 * gaussian(u, 0.63, 0.042) + // mid saddle dip
+    26 * gaussian(u, 0.845, 0.048); // right canyon trough
+
+  const skylineHeight = Math.max(18, skylinePeaks - skylineValleys);
+
+  // Bold foreground highs & lows across the descending slopes
   const midWaveEnvelope = Math.sin(depthT * Math.PI);
   const foothillWaves =
     midWaveEnvelope *
-      (34 * gaussian(u, 0.09, 0.055) +
-        42 * gaussian(u, 0.22, 0.06) +
-        46 * gaussian(u, 0.39, 0.062) +
-        38 * gaussian(u, 0.495, 0.058) +
-        44 * gaussian(u, 0.64, 0.065) +
-        36 * gaussian(u, 0.79, 0.06) +
-        30 * gaussian(u, 0.895, 0.062)) +
-    Math.sin(depthT * Math.PI * 1.1) *
-      9 *
-      Math.sin(u * 28 + depthT * 5.2);
+      (48 * gaussian(u, 0.08, 0.048) +
+        56 * gaussian(u, 0.20, 0.052) -
+        28 * gaussian(u, 0.31, 0.046) +
+        58 * gaussian(u, 0.41, 0.052) +
+        48 * gaussian(u, 0.51, 0.048) -
+        26 * gaussian(u, 0.59, 0.045) +
+        54 * gaussian(u, 0.68, 0.054) +
+        46 * gaussian(u, 0.81, 0.052) -
+        22 * gaussian(u, 0.88, 0.042) +
+        40 * gaussian(u, 0.95, 0.05)) +
+    Math.sin(depthT * Math.PI * 1.15) * 14 * Math.sin(u * 29 + depthT * 5.2);
 
   const lowerSlopeRoll =
     Math.sin(Math.pow(depthT, 1.35) * Math.PI) *
-    (22 * gaussian(u, 0.28, 0.055) +
-      24 * gaussian(u, 0.58, 0.065) +
-      20 * gaussian(u, 0.74, 0.055));
+    (32 * gaussian(u, 0.26, 0.05) +
+      34 * gaussian(u, 0.56, 0.055) +
+      28 * gaussian(u, 0.74, 0.05) -
+      16 * gaussian(u, 0.44, 0.045));
 
   const slopeEnvelope = Math.pow(1 - depthT, 1.15);
   const y = HORIZON_Y - skylineHeight * slopeEnvelope - foothillWaves - lowerSlopeRoll;
-  return Math.min(HORIZON_Y, Math.max(92, y));
+  return Math.min(HORIZON_Y, Math.max(68, y));
 }
 
 interface MountainBand {
@@ -244,10 +254,15 @@ export default function Footer() {
               <stop offset="85%" stopColor="#0284c7" stopOpacity="0.82" />
               <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.92" />
             </linearGradient>
-            <linearGradient id="meteorLeft" x1="0" y1="0" x2="1" y2="0.6">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-              <stop offset="100%" stopColor="#bae6fd" stopOpacity="0.85" />
-            </linearGradient>
+            <radialGradient id="galaxyNebula" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
+              <stop offset="22%" stopColor="#dbeafe" stopOpacity="0.72" />
+              <stop offset="52%" stopColor="#60a5fa" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#1e3a8a" stopOpacity="0" />
+            </radialGradient>
+            <filter id="galaxySoftBlur" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3.2" />
+            </filter>
             <linearGradient id="horizonBeamGrad" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#1e3a8a" stopOpacity="0.35" />
               <stop offset="22%" stopColor="#60a5fa" stopOpacity="0.92" />
@@ -263,9 +278,28 @@ export default function Footer() {
             </clipPath>
           </defs>
 
-          {/* Subtle shooting stars / meteors in starry sky */}
-          <line x1="120" y1="138" x2="178" y2="112" stroke="url(#meteorLeft)" strokeWidth="2.4" strokeLinecap="round" />
-          <line x1="1175" y1="92" x2="1255" y2="54" stroke="url(#meteorLeft)" strokeWidth="2.6" strokeLinecap="round" />
+          {/* Tilted Glowing Distant Galaxies matching Image 1 */}
+          <g clipPath="url(#aboveHorizonClip)">
+            {/* Left luminous tilted galaxy */}
+            <g transform="translate(132, 148) rotate(-24)">
+              <ellipse cx="0" cy="0" rx="44" ry="11" fill="url(#galaxyNebula)" filter="url(#galaxySoftBlur)" opacity="0.88" />
+              <ellipse cx="0" cy="0" rx="22" ry="4.5" fill="url(#galaxyNebula)" opacity="0.95" />
+              <circle cx="0" cy="0" r="2.2" fill="#ffffff" opacity="0.95" />
+            </g>
+
+            {/* Right prominent tilted elliptical galaxy above ridge & right of globe */}
+            <g transform="translate(1224, 96) rotate(-30)">
+              <ellipse cx="0" cy="0" rx="74" ry="18" fill="url(#galaxyNebula)" filter="url(#galaxySoftBlur)" opacity="0.92" />
+              <ellipse cx="0" cy="0" rx="38" ry="7.5" fill="url(#galaxyNebula)" opacity="0.98" />
+              <circle cx="0" cy="0" r="3" fill="#ffffff" opacity="0.98" />
+            </g>
+
+            {/* High upper subtle background galaxy */}
+            <g transform="translate(525, 52) rotate(-18)">
+              <ellipse cx="0" cy="0" rx="32" ry="8" fill="url(#galaxyNebula)" filter="url(#galaxySoftBlur)" opacity="0.65" />
+              <ellipse cx="0" cy="0" rx="14" ry="3.2" fill="url(#galaxyNebula)" opacity="0.8" />
+            </g>
+          </g>
 
           {/* Rising Blue Wireframe Globe clipped cleanly above the horizon line */}
           <g clipPath="url(#aboveHorizonClip)">

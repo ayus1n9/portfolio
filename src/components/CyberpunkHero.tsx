@@ -114,9 +114,39 @@ export default function CyberpunkHero({ onOpenDos }: CyberpunkHeroProps) {
     let frame = 0;
     let nextSpawnFrame = 90 + Math.floor(Math.random() * 120);
 
+    const drawGalaxy = (
+      gx: number,
+      gy: number,
+      rx: number,
+      ry: number,
+      angleRad: number,
+      baseOpacity: number
+    ) => {
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(angleRad);
+      ctx.scale(1, ry / rx);
+      const g = ctx.createRadialGradient(0, 0, 1, 0, 0, rx);
+      g.addColorStop(0, `rgba(255, 255, 255, ${baseOpacity})`);
+      g.addColorStop(0.24, `rgba(191, 219, 254, ${baseOpacity * 0.65})`);
+      g.addColorStop(0.58, `rgba(56, 189, 248, ${baseOpacity * 0.22})`);
+      g.addColorStop(1, "rgba(15, 23, 42, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
     const draw = () => {
       frame++;
       ctx.clearRect(0, 0, width, height);
+
+      // Soft tilted distant galaxies pulsing gently in deep cosmos
+      const gPulse = prefersReduced ? 1 : 0.88 + Math.sin(frame * 0.018) * 0.12;
+      drawGalaxy(width * 0.18, height * 0.22, 48, 12, -0.42, 0.72 * gPulse);
+      drawGalaxy(width * 0.86, height * 0.18, 62, 15, -0.52, 0.78 * gPulse);
+      drawGalaxy(width * 0.56, height * 0.74, 38, 9, -0.34, 0.52 * gPulse);
 
       // Draw twinkling stars
       for (const s of stars) {
