@@ -91,7 +91,7 @@ const BOOT_SEQUENCE_LINES = [
   "AYUSH-BIOS v2026.1 // Security Workstation Initialization",
   "Memory Test: 65536K OK",
   "Mounting virtual filesystem C:\\AYUSH [EXPERIENCE, PROJECTS, ARSENAL, CONTACT] ... OK",
-  "Loading AYUSH-DOS Command Interpreter & Portfolio Modules ... READY",
+  "Loading MS-DOS Command Interpreter & Portfolio Modules ... READY",
 ];
 
 function createInitialWhoamiEntries(): DosEntryData[] {
@@ -432,7 +432,7 @@ export default function Win95Desktop() {
           className="fixed inset-x-0 top-0 bottom-[32px] z-30 flex items-center justify-center bg-black/55 p-0"
         >
           <section
-            aria-label="AYUSH-DOS Prompt Window"
+            aria-label="MS-DOS Prompt Window"
             className="win95-outset bg-[#C0C0C0] flex flex-col font-win95 p-0.5 w-full h-full"
           >
             {/* 1. Win95 Navy Title Bar */}
@@ -442,7 +442,7 @@ export default function Win95Desktop() {
               <div className="flex items-center gap-1.5 min-w-0">
                 <DosPromptLogoIcon size={16} />
                 <span className="font-bold text-[12px] tracking-wide truncate">
-                  AYUSH-DOS Prompt
+                  MS-DOS Prompt
                 </span>
               </div>
 
@@ -451,7 +451,7 @@ export default function Win95Desktop() {
                   type="button"
                   onClick={() => setWindowState("minimized")}
                   title="Minimize"
-                  aria-label="Minimize AYUSH-DOS Prompt"
+                  aria-label="Minimize MS-DOS Prompt"
                   className="win95-btn w-[18px] h-[16px] flex items-center justify-center text-black font-bold text-[11px] leading-none cursor-pointer"
                 >
                   <span className="translate-y-[2px] block w-[8px] h-[2px] bg-black" />
@@ -470,7 +470,7 @@ export default function Win95Desktop() {
                   type="button"
                   onClick={() => setWindowState("closed")}
                   title="Close"
-                  aria-label="Close AYUSH-DOS Prompt"
+                  aria-label="Close MS-DOS Prompt"
                   className="win95-btn w-[18px] h-[16px] flex items-center justify-center text-black font-bold text-[11px] leading-none ml-0.5 cursor-pointer"
                 >
                   ×
@@ -615,7 +615,7 @@ export default function Win95Desktop() {
                 style={consoleFontSizeStyle}
                 role="log"
                 aria-live="polite"
-                aria-label="AYUSH-DOS Console Output"
+                aria-label="MS-DOS Console Output"
               >
                 {bootStage === "booting" ? (
                   <div
@@ -715,11 +715,11 @@ export default function Win95Desktop() {
           onClick={(e) => e.stopPropagation()}
           className="fixed bottom-[32px] left-1 z-50 flex items-end"
           role="menu"
-          aria-label="AYUSH-DOS Start Menu"
+          aria-label="MS-DOS Start Menu"
         >
           <div className="win95-outset bg-[#C0C0C0] w-[225px] flex">
             <div className="w-[24px] bg-[#000080] text-[#C0C0C0] flex items-end justify-center pb-2 font-bold text-[11px] tracking-widest select-none">
-              <span className="[writing-mode:vertical-rl] rotate-180">AYUSH-DOS</span>
+              <span className="[writing-mode:vertical-rl] rotate-180">MS-DOS</span>
             </div>
 
             <div className="flex-1 py-1 text-[12px] text-black font-win95">
@@ -754,7 +754,7 @@ export default function Win95Desktop() {
                 className="w-full text-left px-2.5 py-1.5 hover:bg-[#000080] hover:text-white flex items-center gap-2 font-bold cursor-pointer"
               >
                 <DosPromptLogoIcon size={16} />
-                <span>AYUSH-DOS Prompt</span>
+                <span>MS-DOS Prompt</span>
               </button>
 
               <button
@@ -855,10 +855,10 @@ export default function Win95Desktop() {
             className={`${
               isWindowVisible ? "win95-sunken bg-[#DFDFDF] font-bold" : "win95-btn"
             } h-[24px] px-2.5 flex items-center gap-1.5 text-[11px] text-black cursor-pointer truncate max-w-[180px]`}
-            aria-label={isWindowVisible ? "Minimize AYUSH-DOS Prompt" : "Open AYUSH-DOS Prompt"}
+            aria-label={isWindowVisible ? "Minimize MS-DOS Prompt" : "Open MS-DOS Prompt"}
           >
             <DosPromptLogoIcon size={14} />
-            <span className="truncate">AYUSH-DOS Prompt</span>
+            <span className="truncate">MS-DOS Prompt</span>
           </button>
 
           {/* Active Game Window Tab */}

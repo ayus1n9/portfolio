@@ -9,7 +9,7 @@ export default function Home() {
       {/* Preserved Custom Mouse Pointer */}
       <GlitchCursor />
 
-      {/* Windows 95 AYUSH-DOS Prompt Overlay over Contact & Footer */}
+      {/* Windows 95 MS-DOS Prompt Overlay over Cyberpunk Showcase */}
       <Win95Desktop />
     </div>
   );

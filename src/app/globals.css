@@ -196,7 +196,7 @@ select:focus-visible {
   }
 }
 
-/* Windows 95 3D Bevels (strictly sharp corners for AYUSH-DOS Prompt & Taskbar) */
+/* Windows 95 3D Bevels (strictly sharp corners for MS-DOS Prompt & Taskbar) */
 .win95-outset {
   border-top: 2px solid #ffffff;
   border-left: 2px solid #ffffff;
@@ -257,8 +257,43 @@ select:focus-visible {
   );
 }
 
+@keyframes patrFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.patr-hover-float {
+  animation: patrFloat 4.2s ease-in-out infinite;
+}
+
+.news-carousel-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 4%,
+    black 12%,
+    black 88%,
+    rgba(0, 0, 0, 0.25) 96%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 4%,
+    black 12%,
+    black 88%,
+    rgba(0, 0, 0, 0.25) 96%,
+    transparent 100%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .dos-cursor-blink {
+  .dos-cursor-blink,
+  .patr-hover-float {
     animation: none;
   }
 }

@@ -1,13 +1,219 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
 
 interface CyberpunkHeroProps {
   onOpenDos: () => void;
 }
 
+interface Star {
+  x: number;
+  y: number;
+  r: number;
+  baseAlpha: number;
+  phase: number;
+  speed: number;
+  color: string;
+}
+
+interface ShootingStar {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  len: number;
+  life: number;
+  maxLife: number;
+  isComet: boolean;
+}
+
+interface Drifter {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  alpha: number;
+}
+
 export default function CyberpunkHero({ onOpenDos }: CyberpunkHeroProps) {
+  const cosmosCanvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = cosmosCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let animId = 0;
+    let width = (canvas.width = canvas.offsetWidth || 960);
+    let height = (canvas.height = canvas.offsetHeight || 420);
+
+    const handleResize = () => {
+      if (!canvas) return;
+      width = canvas.width = canvas.offsetWidth || 960;
+      height = canvas.height = canvas.offsetHeight || 420;
+    };
+    window.addEventListener("resize", handleResize);
+
+    // Populate twinkling stars
+    const stars: Star[] = Array.from({ length: 72 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 1.4 + 0.4,
+      baseAlpha: Math.random() * 0.55 + 0.25,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.03 + 0.015,
+      color: Math.random() > 0.7 ? "#00d4ff" : "#ffffff",
+    }));
+
+    // Subtle slow drifting stardust / distant cosmic particles
+    const drifters: Drifter[] = Array.from({ length: 16 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: (Math.random() - 0.5) * 0.14,
+      size: Math.random() * 2 + 1,
+      alpha: Math.random() * 0.35 + 0.12,
+    }));
+
+    const streaks: ShootingStar[] = [];
+
+    const spawnStreak = (forceComet = false) => {
+      const isComet = forceComet || Math.random() < 0.38;
+      const fromRight = Math.random() > 0.35;
+      const startX = fromRight
+        ? width * (0.45 + Math.random() * 0.55)
+        : width * (0.05 + Math.random() * 0.5);
+      const startY = Math.random() * height * 0.48;
+      const speedMult = isComet ? 4.8 + Math.random() * 2.2 : 9.5 + Math.random() * 4.5;
+      const angle = fromRight ? Math.PI * (0.76 + Math.random() * 0.1) : Math.PI * (0.14 + Math.random() * 0.1);
+
+      streaks.push({
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speedMult,
+        vy: Math.sin(angle) * speedMult,
+        len: isComet ? 115 + Math.random() * 60 : 65 + Math.random() * 45,
+        life: 0,
+        maxLife: isComet ? 95 : 46,
+        isComet,
+      });
+    };
+
+    // Spawn an initial comet immediately so live cosmos feels alive on arrival
+    if (!prefersReduced) {
+      spawnStreak(true);
+    }
+
+    let frame = 0;
+    let nextSpawnFrame = 90 + Math.floor(Math.random() * 120);
+
+    const draw = () => {
+      frame++;
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw twinkling stars
+      for (const s of stars) {
+        s.phase += prefersReduced ? 0 : s.speed;
+        const alpha = Math.max(0.1, Math.min(1, s.baseAlpha + Math.sin(s.phase) * 0.32));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = alpha;
+        ctx.fill();
+      }
+
+      // Draw cosmic dust drifters
+      for (const d of drifters) {
+        if (!prefersReduced) {
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.x < 0) d.x = width;
+          if (d.x > width) d.x = 0;
+          if (d.y < 0) d.y = height;
+          if (d.y > height) d.y = 0;
+        }
+        ctx.globalAlpha = d.alpha;
+        ctx.fillStyle = "#55eaff";
+        ctx.fillRect(d.x, d.y, d.size, d.size);
+      }
+
+      if (!prefersReduced) {
+        // Spawn new shooting star / comet randomly every few seconds
+        if (frame >= nextSpawnFrame) {
+          spawnStreak(Math.random() < 0.42);
+          nextSpawnFrame = frame + 100 + Math.floor(Math.random() * 150);
+        }
+
+        // Render & advance shooting stars and comets with luminous trails
+        for (let i = streaks.length - 1; i >= 0; i--) {
+          const st = streaks[i];
+          st.x += st.vx;
+          st.y += st.vy;
+          st.life++;
+
+          const progress = st.life / st.maxLife;
+          const fade = progress < 0.2 ? progress / 0.2 : Math.max(0, 1 - (progress - 0.2) / 0.8);
+
+          const mag = Math.hypot(st.vx, st.vy) || 1;
+          const tailX = st.x - (st.vx / mag) * st.len;
+          const tailY = st.y - (st.vy / mag) * st.len;
+
+          const grad = ctx.createLinearGradient(tailX, tailY, st.x, st.y);
+          grad.addColorStop(0, "rgba(0, 212, 255, 0)");
+          grad.addColorStop(0.6, st.isComet ? "rgba(0, 212, 255, 0.55)" : "rgba(147, 197, 253, 0.45)");
+          grad.addColorStop(1, "rgba(255, 255, 255, 0.95)");
+
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = st.isComet ? 3.2 : 1.6;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(tailX, tailY);
+          ctx.lineTo(st.x, st.y);
+          ctx.stroke();
+
+          // Comet glowing core head & halo
+          if (st.isComet) {
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 212, 255, 0.35)";
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, 2.2, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+          }
+          ctx.restore();
+
+          if (st.life >= st.maxLife || st.x < -150 || st.x > width + 150 || st.y > height + 150) {
+            streaks.splice(i, 1);
+          }
+        }
+      }
+
+      ctx.globalAlpha = 1;
+      if (!prefersReduced) {
+        animId = requestAnimationFrame(draw);
+      }
+    };
+
+    draw();
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      if (animId) cancelAnimationFrame(animId);
+    };
+  }, []);
+
   return (
     <section
       aria-label="Operator Showcase"
@@ -25,10 +231,14 @@ export default function CyberpunkHero({ onOpenDos }: CyberpunkHeroProps) {
 
       {/* PATR Cosmic Framed Container */}
       <div className="max-w-6xl mx-auto relative rounded-xl border-[1.5px] border-[#2a3bff]/85 shadow-[0_0_32px_rgba(42,59,255,0.45),inset_0_0_40px_rgba(12,26,95,0.45)] overflow-hidden bg-[linear-gradient(180deg,#030322_0%,#070c38_58%,#0e1b68_100%)]">
-        {/* Starfield overlay */}
-        <div className="absolute inset-0 patr-starfield opacity-55 pointer-events-none" aria-hidden="true" />
+        {/* Live Cosmic Canvas (twinkling stars, drifting stardust, shooting stars & comets) */}
+        <canvas
+          ref={cosmosCanvasRef}
+          className="absolute inset-0 w-full h-full pointer-events-none z-0"
+          aria-hidden="true"
+        />
 
-        {/* Atmospheric Cosmic Planet in Backdrop */}
+        {/* Subtle Atmospheric Cosmic Planets inside Frame */}
         <div
           aria-hidden="true"
           className="hidden sm:block absolute top-8 right-12 md:right-24 w-44 h-44 md:w-56 md:h-56 rounded-full bg-[radial-gradient(circle_at_32%_28%,#1c4294_0%,#0b1a52_48%,#030626_85%)] opacity-60 pointer-events-none shadow-[inset_-14px_-14px_30px_rgba(2,1,31,0.9)]"
@@ -38,44 +248,9 @@ export default function CyberpunkHero({ onOpenDos }: CyberpunkHeroProps) {
           className="hidden sm:block absolute top-14 left-12 w-20 h-20 rounded-full bg-[radial-gradient(circle_at_35%_35%,#1a3578_0%,#05092e_75%)] opacity-55 pointer-events-none"
         />
 
-        {/* Top Mini Nav Strip inside Frame (matching PATR header bar) */}
-        <div className="relative z-10 px-4 sm:px-8 pt-5 pb-4 flex items-center justify-between gap-3 border-b border-[#2a3bff]/25">
-          <div className="flex items-center gap-3 text-[#9eb2d8] text-xs font-patr tracking-[0.2em]">
-            <a
-              href={PORTFOLIO_DATA.personal.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#00d4ff] transition-colors"
-            >
-              GITHUB
-            </a>
-            <span className="text-[#2a3bff]" aria-hidden="true">/</span>
-            <a
-              href={PORTFOLIO_DATA.personal.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#00d4ff] transition-colors"
-            >
-              LINKEDIN
-            </a>
-          </div>
-
-          <span className="font-patr font-bold tracking-[0.28em] text-white text-xs sm:text-sm uppercase hidden sm:inline">
-            AYUSH SINGH
-          </span>
-
-          <button
-            type="button"
-            onClick={onOpenDos}
-            className="patr-chamfer-sm bg-[#00d4ff] hover:bg-[#55eaff] text-[#030522] font-patr font-bold text-[11px] tracking-[0.14em] uppercase px-3.5 py-1.5 transition-colors cursor-pointer"
-          >
-            AYUSH-DOS &gt;
-          </button>
-        </div>
-
-        {/* Centerpiece Cosmic Hero Copy & Sci-Fi Silhouettes */}
-        <div className="relative z-10 px-4 sm:px-10 pt-10 pb-20 sm:pt-14 sm:pb-24 flex flex-col md:flex-row items-center justify-between gap-8">
-          {/* Left Sci-Fi Hovercraft & Tower SVG Illustration (PATR Visual Language) */}
+        {/* Centerpiece Cosmic Hero Copy & Sci-Fi Silhouettes (Clean without top nav links) */}
+        <div className="relative z-10 px-4 sm:px-10 pt-14 pb-20 sm:pt-20 sm:pb-24 flex flex-col md:flex-row items-center justify-between gap-8">
+          {/* Left Sci-Fi Hovercraft & Tower SVG Illustration */}
           <div className="hidden md:flex items-end justify-center w-[280px] lg:w-[320px] shrink-0 select-none pointer-events-none" aria-hidden="true">
             <svg viewBox="0 0 300 210" className="w-full h-auto drop-shadow-[0_0_24px_rgba(0,212,255,0.28)]" fill="none">
               {/* Observation Spire */}
@@ -83,14 +258,16 @@ export default function CyberpunkHero({ onOpenDos }: CyberpunkHeroProps) {
               <ellipse cx="70" cy="68" rx="28" ry="8" fill="#2a3bff" />
               <ellipse cx="70" cy="65" rx="20" ry="5" fill="#70b5ff" opacity="0.65" />
               <rect x="68" y="34" width="4" height="30" fill="#2a3bff" />
-              {/* Hovercraft Silhouette with Cyan Underglow */}
-              <ellipse cx="195" cy="140" rx="52" ry="12" fill="#00d4ff" opacity="0.22" />
-              <path d="M135 124 L172 95 L235 88 L268 106 L250 128 L160 132 Z" fill="#1b3a96" stroke="#00d4ff" strokeWidth="1.5" />
-              <path d="M168 104 L218 99 L232 108 L175 113 Z" fill="#00d4ff" opacity="0.85" />
-              <polygon points="142,126 172,124 156,138" fill="#00d4ff" />
-              <polygon points="212,128 242,124 226,138" fill="#00d4ff" />
-              {/* Subtle thruster trail */}
-              <path d="M138 124 L60 142 L134 130 Z" fill="url(#patrTrail)" opacity="0.65" />
+              <circle cx="70" cy="34" r="2.5" fill="#00d4ff" className="animate-pulse" />
+              {/* Gently Floating Hovercraft Silhouette with Cyan Underglow */}
+              <g className="patr-hover-float">
+                <ellipse cx="195" cy="140" rx="52" ry="12" fill="#00d4ff" opacity="0.22" />
+                <path d="M135 124 L172 95 L235 88 L268 106 L250 128 L160 132 Z" fill="#1b3a96" stroke="#00d4ff" strokeWidth="1.5" />
+                <path d="M168 104 L218 99 L232 108 L175 113 Z" fill="#00d4ff" opacity="0.85" />
+                <polygon points="142,126 172,124 156,138" fill="#00d4ff" />
+                <polygon points="212,128 242,124 226,138" fill="#00d4ff" />
+                <path d="M138 124 L60 142 L134 130 Z" fill="url(#patrTrail)" opacity="0.65" />
+              </g>
               <defs>
                 <linearGradient id="patrTrail" x1="138" y1="126" x2="60" y2="142" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stopColor="#00d4ff" stopOpacity="0.9" />
@@ -131,13 +308,6 @@ export default function CyberpunkHero({ onOpenDos }: CyberpunkHeroProps) {
               >
                 LAUNCH TERMINAL &gt;
               </button>
-
-              <a
-                href="#news"
-                className="patr-chamfer-sm border border-[#2a3bff] hover:border-[#00d4ff] bg-[#060e3b]/80 text-[#c8d6f0] hover:text-white font-patr font-semibold text-xs tracking-[0.16em] uppercase px-5 py-2.5 transition-colors"
-              >
-                LIVE THREAT WIRE &gt;
-              </a>
             </div>
           </div>
 
@@ -146,14 +316,14 @@ export default function CyberpunkHero({ onOpenDos }: CyberpunkHeroProps) {
             <svg viewBox="0 0 120 220" className="w-full h-auto" fill="none">
               <polygon points="75,12 96,210 38,210 62,48" fill="#132674" stroke="#2a3bff" strokeWidth="1.2" />
               <polygon points="75,12 96,210 74,210" fill="#233fc7" opacity="0.6" />
-              <rect x="64" y="102" width="12" height="3" fill="#00d4ff" />
+              <rect x="64" y="102" width="12" height="3" fill="#00d4ff" className="animate-pulse" />
               <rect x="61" y="128" width="8" height="2" fill="#00d4ff" />
               <rect x="67" y="152" width="10" height="3" fill="#00d4ff" />
             </svg>
           </div>
         </div>
 
-        {/* Glowing Electric Royal Blue Horizon Floor (matching PATR Hero) */}
+        {/* Glowing Electric Royal Blue Horizon Floor */}
         <div
           aria-hidden="true"
           className="h-5 w-full bg-[linear-gradient(180deg,rgba(42,59,255,0.18)_0%,#2a3bff_85%,#00d4ff_100%)] shadow-[0_-6px_30px_rgba(42,59,255,0.65)]"

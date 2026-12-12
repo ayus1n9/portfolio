@@ -146,7 +146,7 @@ export const DIRECTORY_CONTENTS: Record<DosDir, DosDirEntry[]> = {
       kind: "TXT",
       sizeDisplay: "1,536",
       dateDisplay: "10-12-26  04:45p",
-      description: "AYUSH-DOS quick command reference",
+      description: "MS-DOS quick command reference",
       runCommand: "HELP",
     },
     {
@@ -573,7 +573,7 @@ export function executeDosCommand(
   // VER
   if (cmdLower === "ver") {
     const lines: { text: string; tone?: DosLineTone }[] = [
-      { text: "AYUSH-DOS [Version 2026.1]", tone: "bright" },
+      { text: "MS-DOS [Version 2026.1]", tone: "bright" },
       { text: "(C) Copyright 2026 Ayush Singh. All rights reserved.", tone: "default" },
       { text: "Original Prompt Interface // Built on Next.js Static Runtime (Cloudflare Pages)", tone: "dim" },
     ];
@@ -595,13 +595,13 @@ export function executeDosCommand(
   // HELP
   if (cmdLower === "help" || cmdLower === "/?") {
     const lines: { text: string; tone?: DosLineTone }[] = [
-      { text: "AYUSH-DOS COMMAND REFERENCE:", tone: "bright" },
+      { text: "MS-DOS COMMAND REFERENCE:", tone: "bright" },
       { text: "  HELP              Displays this command list", tone: "default" },
       { text: "  DIR               Lists section folders & project .EXE files", tone: "default" },
       { text: "  CD <folder|..>    Changes active directory (EXPERIENCE, PROJECTS, ARSENAL...)", tone: "default" },
       { text: "  TYPE <file>       Displays contents of a .TXT or .MD file", tone: "default" },
       { text: "  CLS               Clears the console screen", tone: "default" },
-      { text: "  VER               Displays AYUSH-DOS version information", tone: "default" },
+      { text: "  VER               Displays MS-DOS version information", tone: "default" },
       { text: "", tone: "default" },
       { text: "PORTFOLIO SECTIONS:", tone: "cyan" },
       { text: "  ABOUT             Operator bio, quick stats & credentials", tone: "green" },

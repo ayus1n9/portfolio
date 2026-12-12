@@ -247,19 +247,31 @@ export default function SecurityNews() {
           </div>
         </div>
 
-        {/* Horizontal Carousel Container (Image 3 card format) */}
-        <div
-          ref={scrollRef}
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onTouchStart={() => setIsPaused(true)}
-          onTouchEnd={() => setIsPaused(false)}
-          className="flex gap-5 overflow-x-auto pb-4 no-scrollbar focus:outline-none -mx-4 px-4 sm:mx-0 sm:px-0"
-          style={{
-            scrollbarWidth: "none",
-            msOverflowStyle: "none",
-          }}
-        >
+        {/* Horizontal Carousel Container with Blurry Edge Emerge/Disappear Mist */}
+        <div className="relative">
+          {/* Left Soft Blur Edge */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 -left-4 sm:left-0 w-12 sm:w-24 z-20 backdrop-blur-[3px] bg-gradient-to-r from-[#050934] via-[#050934]/60 to-transparent"
+          />
+          {/* Right Soft Blur Edge */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 -right-4 sm:right-0 w-12 sm:w-24 z-20 backdrop-blur-[3px] bg-gradient-to-l from-[#050934] via-[#050934]/60 to-transparent"
+          />
+
+          <div
+            ref={scrollRef}
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onTouchStart={() => setIsPaused(true)}
+            onTouchEnd={() => setIsPaused(false)}
+            className="news-carousel-mask flex gap-5 overflow-x-auto pb-4 no-scrollbar focus:outline-none -mx-4 px-8 sm:mx-0 sm:px-10"
+            style={{
+              scrollbarWidth: "none",
+              msOverflowStyle: "none",
+            }}
+          >
           {infiniteCards.map((card, idx) => (
             <a
               key={`${card.id}-loop-${idx}`}
@@ -341,6 +353,7 @@ export default function SecurityNews() {
               </div>
             </a>
           ))}
+          </div>
         </div>
       </div>
     </section>

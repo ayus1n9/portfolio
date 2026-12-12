@@ -67,7 +67,7 @@ export default function DosOutputRenderer({
     return (
       <div className="space-y-3 pb-2 border-b border-[#333333]">
         <div className="space-y-0.5">
-          <div className="text-white font-bold">AYUSH-DOS [Version 2026.1]</div>
+          <div className="text-white font-bold">MS-DOS [Version 2026.1]</div>
           <div>(C) Copyright 2026 Ayush Singh.</div>
         </div>
 
