@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -14,16 +14,16 @@
 }
 
 :root {
-  --bg-root: #07090b;
-  --bg-surface: #0d1117;
-  --accent-green: #4dff88;
-  --accent-cyan: #61e7ff;
-  --border-subtle: #1e2634;
+  --bg-root: #030422;
+  --bg-surface: #081042;
+  --accent-cyan: #00d4ff;
+  --accent-cobalt: #2a3bff;
+  --border-subtle: #1d2c7a;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: #07090b;
+  background-color: #030422;
   color: #f1f5f9;
   color-scheme: dark;
   overflow-x: hidden;
@@ -33,9 +33,9 @@ html {
 }
 
 body {
-  background-color: #07090b;
+  background-color: #030422;
   color: #f1f5f9;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
   max-width: 100vw;
   width: 100%;
@@ -45,8 +45,8 @@ body {
 }
 
 ::selection {
-  background-color: #4dff88;
-  color: #07090b;
+  background-color: #00d4ff;
+  color: #030422;
 }
 
 /* Hide scrollbar utility (used on console viewport when open) */
@@ -61,29 +61,29 @@ body {
   scrollbar-width: none;
 }
 
-/* Scrollbar */
+/* Scrollbar for Cyberpunk Background View */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #07090b;
+  background: #02011f;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e2634;
+  background: #1d2c7a;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4dff88;
+  background: #00d4ff;
 }
 
 /* Accessible focus outlines; keep console command input borderless */
 a:focus-visible,
 button:focus-visible,
 select:focus-visible {
-  outline: 1px dotted #4dff88;
+  outline: 1px dotted #00d4ff;
   outline-offset: 2px;
 }
 
@@ -95,59 +95,84 @@ select:focus-visible {
   box-shadow: none !important;
 }
 
-/* Footer motto and section cartouche styles (for Contact + Footer views) */
+/* PATR Cyberpunk UI Utilities */
+.patr-cosmic-bg {
+  background: linear-gradient(180deg, #02011f 0%, #050835 38%, #071147 72%, #020320 100%);
+}
+
+.patr-starfield {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1px),
+    radial-gradient(rgba(0, 212, 255, 0.45) 1px, transparent 1px);
+  background-size: 64px 64px, 96px 96px;
+  background-position: 0 0, 28px 34px;
+}
+
+.patr-chamfer {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+}
+
+.patr-chamfer-sm {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% 100%,
+    8px 100%,
+    0 calc(100% - 8px)
+  );
+}
+
+.patr-perspective-grid {
+  background-size: 38px 38px;
+  background-image:
+    linear-gradient(to right, rgba(42, 59, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 212, 255, 0.16) 1px, transparent 1px);
+}
+
 .footer-motto-active {
-  color: #4dff88 !important;
-  text-shadow: 0 0 12px rgba(77, 255, 136, 0.6), 0 0 24px rgba(77, 255, 136, 0.3);
+  color: #00d4ff !important;
+  text-shadow: 0 0 12px rgba(0, 212, 255, 0.7), 0 0 24px rgba(42, 59, 255, 0.45);
   transition: color 0.3s ease, text-shadow 0.3s ease;
 }
 
 .cartouche-badge {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: "Chakra Petch", ui-monospace, monospace;
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #4dff88 !important;
-  text-shadow: 0 0 10px rgba(77, 255, 136, 0.55), 0 0 20px rgba(77, 255, 136, 0.25);
+  color: #00d4ff !important;
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.55), 0 0 20px rgba(42, 59, 255, 0.35);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   max-width: 100%;
   text-align: center;
   white-space: nowrap;
 }
 
 .cartouche-badge::before {
-  content: "⊰-••✦••-⦑";
-  color: #4dff88 !important;
-  opacity: 1;
-  text-shadow: 0 0 8px rgba(77, 255, 136, 0.6);
+  content: "// [";
+  color: #2a3bff !important;
+  text-shadow: 0 0 8px rgba(42, 59, 255, 0.8);
 }
 
 .cartouche-badge::after {
-  content: "⦒-••✦••-⊱";
-  color: #4dff88 !important;
-  opacity: 1;
-  text-shadow: 0 0 8px rgba(77, 255, 136, 0.6);
+  content: "]";
+  color: #2a3bff !important;
+  text-shadow: 0 0 8px rgba(42, 59, 255, 0.8);
 }
 
-@media (max-width: 640px) {
-  .cartouche-badge {
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    gap: 0.25rem;
-  }
-  .cartouche-badge::before {
-    content: "•-⦑";
-  }
-  .cartouche-badge::after {
-    content: "⦒-•";
-  }
-}
-
-/* Windows 95 3D Bevels (strictly sharp corners) */
+/* Windows 95 3D Bevels (strictly sharp corners for AYUSH-DOS Prompt & Taskbar) */
 .win95-outset {
   border-top: 2px solid #ffffff;
   border-left: 2px solid #ffffff;

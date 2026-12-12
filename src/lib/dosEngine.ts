@@ -1,8 +1,7 @@
 import { PORTFOLIO_DATA, Project } from "@/data/portfolioData";
 import { ABOUT_DOSSIER_CARDS, DossierCard, PROJECT_PIPELINES } from "@/data/aboutDossier";
-import { getDailyMediaNews, MediaCard } from "@/data/mediaNewsData";
 
-export type DosDir = "ROOT" | "EXPERIENCE" | "PROJECTS" | "ARSENAL" | "MEDIA" | "CONTACT";
+export type DosDir = "ROOT" | "EXPERIENCE" | "PROJECTS" | "ARSENAL" | "CONTACT";
 
 export interface DosDirEntry {
   name: string;
@@ -31,7 +30,6 @@ export interface DosEntryData {
     | "projects-list"
     | "project-run"
     | "arsenal"
-    | "media"
     | "contact";
   tone?: "standard" | "success" | "alert";
   textLines?: { text: string; tone?: DosLineTone }[];
@@ -41,8 +39,6 @@ export interface DosEntryData {
   project?: Project;
   simulationOutput?: string;
   pipelineSteps?: { step: string; detail: string }[];
-  mediaCards?: MediaCard[];
-  mediaDate?: string;
   links?: { label: string; url: string; external?: boolean }[];
   plainText: string;
 }
@@ -52,7 +48,6 @@ export const DOS_PROMPT_PATHS: Record<DosDir, string> = {
   EXPERIENCE: "C:\\AYUSH\\EXPERIENCE",
   PROJECTS: "C:\\AYUSH\\PROJECTS",
   ARSENAL: "C:\\AYUSH\\ARSENAL",
-  MEDIA: "C:\\AYUSH\\MEDIA",
   CONTACT: "C:\\AYUSH\\CONTACT",
 };
 
@@ -81,14 +76,6 @@ export const DIRECTORY_CONTENTS: Record<DosDir, DosDirEntry[]> = {
       dateDisplay: "10-12-26  06:00p",
       description: "Red/Blue tooling matrix & CTF wargame platforms",
       runCommand: "CD ARSENAL",
-    },
-    {
-      name: "MEDIA",
-      kind: "DIR",
-      sizeDisplay: "<DIR>",
-      dateDisplay: "10-12-26  06:00p",
-      description: "Live cyber threat dispatch news wire",
-      runCommand: "CD MEDIA",
     },
     {
       name: "CONTACT",
@@ -273,24 +260,6 @@ export const DIRECTORY_CONTENTS: Record<DosDir, DosDirEntry[]> = {
       runCommand: "TYPE CTF-LABS.TXT",
     },
   ],
-  MEDIA: [
-    {
-      name: "..",
-      kind: "DIR",
-      sizeDisplay: "<DIR>",
-      dateDisplay: "10-12-26  06:00p",
-      description: "Parent directory (C:\\AYUSH)",
-      runCommand: "CD ..",
-    },
-    {
-      name: "DISPATCH.TXT",
-      kind: "TXT",
-      sizeDisplay: "4,096",
-      dateDisplay: "10-12-26  00:00a",
-      description: "Live Cyber Threat Dispatch (8 Daily Stories)",
-      runCommand: "MEDIA",
-    },
-  ],
   CONTACT: [
     {
       name: "..",
@@ -473,7 +442,6 @@ const ALL_COMMANDS = [
   "EXPERIENCE",
   "PROJECTS",
   "ARSENAL",
-  "MEDIA",
   "CONTACT",
   "WHOAMI",
   "NETTRACE",
@@ -578,15 +546,12 @@ export interface ExecuteResult {
   openUrl?: string;
   entry?: DosEntryData;
   tone: "standard" | "success" | "alert";
-  liveCards?: MediaCard[];
-  liveDate?: string;
 }
 
 export function executeDosCommand(
   rawCommand: string,
   currentDir: DosDir,
-  entryId: string,
-  liveMedia?: { cards: MediaCard[]; lastUpdatedFormatted: string }
+  entryId: string
 ): ExecuteResult {
   const trimmed = rawCommand.trim();
   const promptPath = DOS_PROMPT_PATHS[currentDir];
@@ -643,7 +608,6 @@ export function executeDosCommand(
       { text: "  EXPERIENCE        Work history, VIT-AP B.Tech, certs & leadership details", tone: "green" },
       { text: "  PROJECTS          All 6 cybersecurity engineering case studies", tone: "green" },
       { text: "  ARSENAL           24 offensive/defensive skills & 5 CTF platforms", tone: "green" },
-      { text: "  MEDIA             Live 24h cyber threat dispatch news wire", tone: "green" },
       { text: "  CONTACT           Direct GitHub, Email & LinkedIn links", tone: "green" },
       { text: "", tone: "default" },
       { text: "SECURITY TOOL SIMULATIONS & LEGACY COMMANDS:", tone: "amber" },
@@ -770,7 +734,7 @@ export function executeDosCommand(
       nextDir = "ROOT";
     } else if (arg === "..") {
       nextDir = "ROOT";
-    } else if (cleaned === "EXPERIENCE" || cleaned === "PROJECTS" || cleaned === "ARSENAL" || cleaned === "MEDIA" || cleaned === "CONTACT") {
+    } else if (cleaned === "EXPERIENCE" || cleaned === "PROJECTS" || cleaned === "ARSENAL" || cleaned === "CONTACT") {
       nextDir = cleaned as DosDir;
     }
 
@@ -913,11 +877,11 @@ export function executeDosCommand(
     }
 
     if (argLower === "about.txt" || argLower === "readme.txt") {
-      return executeDosCommand(argLower === "about.txt" ? "ABOUT" : "HELP", currentDir, entryId, liveMedia);
+      return executeDosCommand(argLower === "about.txt" ? "ABOUT" : "HELP", currentDir, entryId);
     }
 
-    if (argLower === "channels.txt" || argLower === "dispatch.txt") {
-      return executeDosCommand(argLower === "channels.txt" ? "CONTACT" : "MEDIA", currentDir, entryId, liveMedia);
+    if (argLower === "channels.txt") {
+      return executeDosCommand("CONTACT", currentDir, entryId);
     }
 
     const dossierMatch = ABOUT_DOSSIER_CARDS.find((c) => c.fileName.toLowerCase() === argLower);
@@ -1071,30 +1035,6 @@ export function executeDosCommand(
         kind: "arsenal",
         tone: "success",
         plainText: plainLines.join("\n"),
-      },
-    };
-  }
-
-  // MEDIA
-  if (cmdLower === "media" || cmdLower === "newswire" || cmdLower === "news") {
-    const daily = liveMedia && liveMedia.cards.length > 0 ? liveMedia : getDailyMediaNews();
-    const plainText = [
-      `LIVE CYBER THREAT DISPATCH (${daily.lastUpdatedFormatted})`,
-      ...daily.cards.map((c) => `[${c.badges.join(" / ")}] ${c.title}\n  ${c.summary}\n  ${c.url}`),
-    ].join("\n\n");
-
-    return {
-      action: "append",
-      tone: "success",
-      entry: {
-        id: entryId,
-        promptPath,
-        command: trimmed,
-        kind: "media",
-        tone: "success",
-        mediaCards: daily.cards,
-        mediaDate: daily.lastUpdatedFormatted,
-        plainText,
       },
     };
   }

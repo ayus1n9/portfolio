@@ -22,7 +22,6 @@ export default function VisitorTelemetry() {
 
     async function fetchVisitorIntelligence() {
       try {
-        // Direct live client-side fetch from the visiting client's browser
         const res = await fetch("https://ipwho.is/", {
           signal: AbortSignal.timeout(4000),
         });
@@ -87,24 +86,32 @@ export default function VisitorTelemetry() {
   }, []);
 
   return (
-    <div className="flex flex-wrap items-center justify-center md:justify-end gap-x-3 sm:gap-x-4 gap-y-1.5 font-mono text-[11px] text-cyber-dim select-none max-w-full text-center md:text-right">
+    <div className="flex flex-wrap items-center justify-center md:justify-end gap-x-3 sm:gap-x-4 gap-y-1.5 font-mono text-[11px] text-[#8ca4d0] select-none max-w-full text-center md:text-right">
       <span className="flex items-center gap-1.5">
-        <span className={`w-1.5 h-1.5 rounded-full bg-cyber-green ${info.loaded ? "animate-pulse" : "animate-ping"}`} />
-        <span className="text-cyber-green font-bold">IP:</span>
+        <span
+          className={`w-2 h-2 rotate-45 ${
+            info.ip === "unavailable"
+              ? "bg-[#ff4466]"
+              : info.loaded
+              ? "bg-[#00d4ff] shadow-[0_0_8px_#00d4ff]"
+              : "bg-[#00d4ff] animate-ping"
+          }`}
+        />
+        <span className="text-[#00d4ff] font-bold">IP:</span>
         <span className="text-white font-medium select-all">{info.ip}</span>
       </span>
 
-      <span className="text-cyber-border">•</span>
+      <span className="text-[#2a3bff]">•</span>
 
       <span className="flex items-center gap-1.5">
-        <span className="text-cyber-cyan font-bold">DNS:</span>
+        <span className="text-[#7dd3fc] font-bold">DNS:</span>
         <span className="text-white font-medium">{info.dns}</span>
       </span>
 
-      <span className="text-cyber-border">•</span>
+      <span className="text-[#2a3bff]">•</span>
 
       <span className="flex items-center gap-1.5">
-        <span className="text-cyber-yellow font-bold">ISP:</span>
+        <span className="text-[#55eaff] font-bold">ISP:</span>
         <span className="text-white font-medium truncate max-w-[220px]" title={info.isp}>
           {info.isp}
         </span>

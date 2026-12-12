@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef, KeyboardEvent, useCallback } from "react";
-import { getDailyMediaNews, MediaCard } from "@/data/mediaNewsData";
 import {
   DosDir,
   DosEntryData,
@@ -17,6 +16,8 @@ import {
   isSoundEnabled,
 } from "@/utils/audio";
 import DosOutputRenderer, { ConsoleTheme } from "./DosOutputRenderer";
+import CyberpunkHero from "./CyberpunkHero";
+import SecurityNews from "./SecurityNews";
 import Contact from "./Contact";
 import Footer from "./Footer";
 import Win95GameWindow, { PixelGameId, PIXEL_GAMES_META } from "./Win95Games";
@@ -82,7 +83,6 @@ const MENU_COMMANDS = [
   { label: "EXPERIENCE", cmd: "EXPERIENCE" },
   { label: "PROJECTS", cmd: "PROJECTS" },
   { label: "ARSENAL", cmd: "ARSENAL" },
-  { label: "MEDIA", cmd: "MEDIA" },
   { label: "CONTACT", cmd: "CONTACT" },
   { label: "CLS", cmd: "CLS" },
 ];
@@ -90,7 +90,7 @@ const MENU_COMMANDS = [
 const BOOT_SEQUENCE_LINES = [
   "AYUSH-BIOS v2026.1 // Security Workstation Initialization",
   "Memory Test: 65536K OK",
-  "Mounting virtual filesystem C:\\AYUSH [EXPERIENCE, PROJECTS, ARSENAL, MEDIA, CONTACT] ... OK",
+  "Mounting virtual filesystem C:\\AYUSH [EXPERIENCE, PROJECTS, ARSENAL, CONTACT] ... OK",
   "Loading AYUSH-DOS Command Interpreter & Portfolio Modules ... READY",
 ];
 
@@ -130,16 +130,6 @@ export default function Win95Desktop() {
   const [soundOn, setSoundOn] = useState<boolean>(true);
   const [copiedNotice, setCopiedNotice] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-
-  // Media dispatch state
-  const [dailyMedia, setDailyMedia] = useState<{
-    cards: MediaCard[];
-    lastUpdatedFormatted: string;
-  }>(() => {
-    const initial = getDailyMediaNews();
-    return { cards: initial.cards, lastUpdatedFormatted: initial.lastUpdatedFormatted };
-  });
-  const [isSyncingMedia, setIsSyncingMedia] = useState(false);
 
   const overlayRef = useRef<HTMLDivElement>(null);
   const consoleRef = useRef<HTMLDivElement>(null);
@@ -261,19 +251,6 @@ export default function Win95Desktop() {
     inputRef.current?.focus();
   }, []);
 
-  const syncDailyMedia = useCallback(async () => {
-    setIsSyncingMedia(true);
-    try {
-      const computed = getDailyMediaNews(new Date());
-      setDailyMedia({
-        cards: computed.cards,
-        lastUpdatedFormatted: computed.lastUpdatedFormatted,
-      });
-    } finally {
-      setTimeout(() => setIsSyncingMedia(false), 350);
-    }
-  }, []);
-
   const runCommand = useCallback(
     (rawCmd: string, fromUiClick = false) => {
       if (bootStage === "booting") {
@@ -306,7 +283,7 @@ export default function Win95Desktop() {
       setTabCycle(null);
 
       const id = `cmd-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      const result = executeDosCommand(trimmed, currentDir, id, dailyMedia);
+      const result = executeDosCommand(trimmed, currentDir, id);
 
       if (result.action === "clear") {
         setEntries([]);
@@ -335,7 +312,7 @@ export default function Win95Desktop() {
       setInput("");
       setTimeout(() => inputRef.current?.focus(), 10);
     },
-    [bootStage, windowState, currentDir, cmdHistory, dailyMedia]
+    [bootStage, windowState, currentDir, cmdHistory]
   );
 
   const handleInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -432,7 +409,7 @@ export default function Win95Desktop() {
 
   return (
     <div
-      className="min-h-screen w-full max-w-full overflow-x-hidden bg-cyber-bg text-cyber-text relative"
+      className="min-h-screen w-full max-w-full overflow-x-hidden patr-cosmic-bg text-cyber-text relative"
       onClick={() => {
         if (startMenuOpen) {
           setStartMenuOpen(false);
@@ -440,8 +417,10 @@ export default function Win95Desktop() {
         }
       }}
     >
-      {/* Background Portfolio Sections (Images 2 & 3: Contact & Footer) */}
-      <div aria-hidden={isWindowVisible} className="w-full max-w-full overflow-x-hidden pb-[36px]">
+      {/* Background Cyberpunk Theme Showcase: Name Hero, Live Security News, Contact & Footer */}
+      <div aria-hidden={isWindowVisible} className="w-full max-w-full overflow-x-hidden pb-[44px]">
+        <CyberpunkHero onOpenDos={handleReopenTerminal} />
+        <SecurityNews />
         <Contact />
         <Footer />
       </div>
@@ -666,8 +645,6 @@ export default function Win95Desktop() {
                         entry={entry}
                         theme={activeTheme}
                         onRunCommand={(cmd) => runCommand(cmd, true)}
-                        onSyncMedia={syncDailyMedia}
-                        isSyncingMedia={isSyncingMedia}
                         reducedMotion={reducedMotion}
                       />
                     ))}
@@ -789,12 +766,12 @@ export default function Win95Desktop() {
                 }}
                 className="w-full text-left px-2.5 py-1 hover:bg-[#000080] hover:text-white cursor-pointer"
               >
-                View Contact &amp; Footer
+                View Live Feed &amp; Contact
               </button>
 
               <div className="border-t border-[#808080] border-b border-white my-1" />
 
-              {["EXPERIENCE", "PROJECTS", "ARSENAL", "MEDIA", "CONTACT"].map((cmd) => (
+              {["EXPERIENCE", "PROJECTS", "ARSENAL", "CONTACT"].map((cmd) => (
                 <button
                   key={cmd}
                   type="button"

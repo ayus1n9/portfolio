@@ -54,8 +54,6 @@ interface DosOutputRendererProps {
   entry: DosEntryData;
   theme: ConsoleTheme;
   onRunCommand: (cmd: string) => void;
-  onSyncMedia?: () => void;
-  isSyncingMedia?: boolean;
   reducedMotion?: boolean;
 }
 
@@ -63,8 +61,6 @@ export default function DosOutputRenderer({
   entry,
   theme,
   onRunCommand,
-  onSyncMedia,
-  isSyncingMedia = false,
   reducedMotion = false,
 }: DosOutputRendererProps) {
   if (entry.kind === "welcome") {
@@ -459,46 +455,6 @@ export default function DosOutputRenderer({
                   </div>
                 ))}
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* MEDIA DISPATCH */}
-        {entry.kind === "media" && entry.mediaCards && (
-          <div className="space-y-2.5 pt-1">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#333333] pb-1">
-              <div>
-                <span className="text-white font-bold">05 // MEDIA — LIVE CYBER THREAT DISPATCH</span>
-                {entry.mediaDate && <span className="text-[#55FFFF] ml-2">({entry.mediaDate})</span>}
-              </div>
-              {onSyncMedia && (
-                <button
-                  type="button"
-                  onClick={onSyncMedia}
-                  disabled={isSyncingMedia}
-                  className="px-2 py-0.5 bg-[#1a1a1a] border border-[#55FF55] text-[#55FF55] hover:bg-[#55FF55] hover:text-black cursor-pointer"
-                >
-                  {isSyncingMedia ? "[SYNCING...]" : "[SYNC 24H DISPATCH]"}
-                </button>
-              )}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {entry.mediaCards.map((card) => (
-                <a
-                  key={card.id}
-                  href={card.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block border border-[#555555] hover:border-[#55FF55] bg-[#080808] p-2.5 space-y-1 no-underline"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="text-[#FFFF55] font-bold">[{card.badges.join(" / ")}]</span>
-                    <span className="text-[#55FF55] font-bold">{card.actionText}</span>
-                  </div>
-                  <div className="text-white font-bold leading-snug">{card.title}</div>
-                  <div className="text-[#C0C0C0] text-[0.9em]">{card.summary}</div>
-                </a>
-              ))}
             </div>
           </div>
         )}
