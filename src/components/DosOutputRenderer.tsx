@@ -72,10 +72,10 @@ export default function DosOutputRenderer({
       <div className="space-y-3 pb-2 border-b border-[#333333]">
         <div className="space-y-0.5">
           <div className="text-white font-bold">AYUSH-DOS [Version 2026.1]</div>
-          <div>(C) Copyright 2026 Ayush Singh. All rights reserved.</div>
+          <div>(C) Copyright 2026 Ayush Singh.</div>
         </div>
 
-        {/* Scaled ASCII Banner + Original Color ascii-fate.gif from Image 2 */}
+        {/* Scaled ASCII Banner + Pure MS-DOS Welcome Prompt */}
         <div className="pt-1 flex flex-col items-start gap-2 max-w-full">
           <h1 className="m-0 p-0 max-w-full">
             <span className="sr-only">AYUSH SINGH — Cyber Security Researcher &amp; Toolmaker</span>
@@ -97,48 +97,20 @@ export default function DosOutputRenderer({
             Investigating threats • Building tools • Engineering security
           </p>
 
-          {/* Animated ASCII Sculpture from Image 2 in original colours */}
-          <div className="my-1.5 sm:my-2 flex flex-col sm:flex-row items-center sm:items-end gap-3 sm:gap-4 border border-[#333333] bg-[#000000] p-2.5 sm:p-3 w-full">
-            <div className="shrink-0 flex items-center justify-center bg-[#000000]">
-              <img
-                src="/ascii-fate.gif"
-                alt="Cyber ASCII Sculpture"
-                className="w-32 h-32 sm:w-44 sm:h-44 object-contain select-none"
-                draggable={false}
-              />
-            </div>
-            <div className="space-y-1.5 sm:space-y-2 text-[0.92em] min-w-0 flex-1">
-              <div className="text-white font-bold">
-                OPERATOR: {PORTFOLIO_DATA.personal.name} (@{PORTFOLIO_DATA.personal.handle})
-              </div>
-              <div className="text-[#C0C0C0]">{PORTFOLIO_DATA.personal.roleTitle} • {PORTFOLIO_DATA.personal.location}</div>
-              <div className="text-[#FFFF55]">
-                {PORTFOLIO_DATA.personal.quickStats.map((s) => `${s.label}: ${s.value}`).join(" | ")}
-              </div>
-              {reducedMotion && (
-                <div className="text-[#808080] text-[0.85em]">
-                  [Reduced motion preference active]
-                </div>
-              )}
-              <div className="pt-1 hidden sm:flex flex-wrap gap-1.5">
-                {["HELP", "DIR", "ABOUT", "EXPERIENCE", "PROJECTS", "ARSENAL", "MEDIA", "CONTACT", "RESUME"].map((cmd) => (
-                  <button
-                    key={cmd}
-                    type="button"
-                    onClick={() => onRunCommand(cmd)}
-                    className="px-2 py-0.5 bg-[#1a1a1a] hover:bg-[#55FF55] hover:text-black border border-[#555555] text-[#55FF55] font-dos text-[0.9em] cursor-pointer transition-none"
-                  >
-                    [{cmd}]
-                  </button>
-                ))}
-              </div>
-            </div>
+          <div className="text-[#FFFF55] text-[0.95em]">
+            {PORTFOLIO_DATA.personal.quickStats.map((s) => `${s.label}: ${s.value}`).join(" | ")}
           </div>
+
+          {reducedMotion && (
+            <div className="text-[#808080] text-[0.85em]">
+              [Reduced motion preference active]
+            </div>
+          )}
 
           <div className="text-[#C0C0C0]">
             Type <button type="button" onClick={() => onRunCommand("HELP")} className="underline text-[#55FF55] hover:text-white cursor-pointer">HELP</button>,{" "}
             <button type="button" onClick={() => onRunCommand("DIR")} className="underline text-[#55FF55] hover:text-white cursor-pointer">DIR</button>, or{" "}
-            <button type="button" onClick={() => onRunCommand("whoami")} className="underline text-[#55FF55] hover:text-white cursor-pointer">whoami</button>, or use the desktop icons &amp; toolbar buttons.
+            <button type="button" onClick={() => onRunCommand("whoami")} className="underline text-[#55FF55] hover:text-white cursor-pointer">whoami</button>, or use the toolbar buttons above.
           </div>
         </div>
       </div>
