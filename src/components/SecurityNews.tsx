@@ -62,6 +62,8 @@ export default function SecurityNews() {
   const [isPaused, setIsPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const lastFetchedDayRef = useRef<string>(new Date().toISOString().slice(0, 10));
+  const lastFetchedTimeRef = useRef<number>(0);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -74,6 +76,8 @@ export default function SecurityNews() {
 
   const fetchLiveSecurityNews = useCallback(async () => {
     setIsRefreshing(true);
+    lastFetchedTimeRef.current = Date.now();
+    lastFetchedDayRef.current = new Date().toISOString().slice(0, 10);
 
     // 1. Live daily cybersecurity feed: The Hacker News via rss2json (CORS-friendly JSON)
     try {
@@ -186,6 +190,26 @@ export default function SecurityNews() {
 
   useEffect(() => {
     fetchLiveSecurityNews();
+
+    // Auto-refresh live feed every 30 minutes and whenever the calendar date changes or tab regains focus
+    const intervalId = setInterval(() => {
+      fetchLiveSecurityNews();
+    }, 30 * 60 * 1000);
+
+    const handleVisibility = () => {
+      if (document.visibilityState !== "visible") return;
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const elapsed = Date.now() - lastFetchedTimeRef.current;
+      if (todayKey !== lastFetchedDayRef.current || elapsed > 30 * 60 * 1000) {
+        fetchLiveSecurityNews();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, [fetchLiveSecurityNews]);
 
   // Smooth continuous auto-scrolling marquee (exact Image 3 behavior)
@@ -247,26 +271,15 @@ export default function SecurityNews() {
           </div>
         </div>
 
-        {/* Horizontal Carousel Container with Blurry Edge Emerge/Disappear Mist */}
+        {/* Horizontal Carousel Container with Seamless Edge Dissolve & Blur */}
         <div className="relative">
-          {/* Left Soft Blur Edge */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 -left-4 sm:left-0 w-12 sm:w-24 z-20 backdrop-blur-[3px] bg-gradient-to-r from-[#050934] via-[#050934]/60 to-transparent"
-          />
-          {/* Right Soft Blur Edge */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 -right-4 sm:right-0 w-12 sm:w-24 z-20 backdrop-blur-[3px] bg-gradient-to-l from-[#050934] via-[#050934]/60 to-transparent"
-          />
-
           <div
             ref={scrollRef}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
             onTouchStart={() => setIsPaused(true)}
             onTouchEnd={() => setIsPaused(false)}
-            className="news-carousel-mask flex gap-5 overflow-x-auto pb-4 no-scrollbar focus:outline-none -mx-4 px-8 sm:mx-0 sm:px-10"
+            className="news-carousel-mask flex gap-5 overflow-x-auto pb-4 no-scrollbar focus:outline-none -mx-4 px-10 sm:mx-0 sm:px-14"
             style={{
               scrollbarWidth: "none",
               msOverflowStyle: "none",

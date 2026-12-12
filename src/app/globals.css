@@ -274,19 +274,27 @@ select:focus-visible {
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0%,
-    rgba(0, 0, 0, 0.25) 4%,
-    black 12%,
-    black 88%,
-    rgba(0, 0, 0, 0.25) 96%,
+    rgba(0, 0, 0, 0.06) 3%,
+    rgba(0, 0, 0, 0.35) 7%,
+    rgba(0, 0, 0, 0.8) 12%,
+    black 17%,
+    black 83%,
+    rgba(0, 0, 0, 0.8) 88%,
+    rgba(0, 0, 0, 0.35) 93%,
+    rgba(0, 0, 0, 0.06) 97%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to right,
     transparent 0%,
-    rgba(0, 0, 0, 0.25) 4%,
-    black 12%,
-    black 88%,
-    rgba(0, 0, 0, 0.25) 96%,
+    rgba(0, 0, 0, 0.06) 3%,
+    rgba(0, 0, 0, 0.35) 7%,
+    rgba(0, 0, 0, 0.8) 12%,
+    black 17%,
+    black 83%,
+    rgba(0, 0, 0, 0.8) 88%,
+    rgba(0, 0, 0, 0.35) 93%,
+    rgba(0, 0, 0, 0.06) 97%,
     transparent 100%
   );
 }
