@@ -1,22 +1,19 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg-root: #07090b;
-  --bg-surface: #0d1117;
-  --accent-green: #4dff88;
-  --accent-cyan: #61e7ff;
-  --border-subtle: #1e2634;
+/* CC0 1.0 Public Domain DOS VGA Bitmap Font (see /fonts/ModernDOS-LICENSE.txt) */
+@font-face {
+  font-family: "Modern DOS";
+  src: url("/fonts/ModernDOS8x16.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 html {
-  scroll-behavior: smooth;
-  background-color: #07090b;
-  color: #f1f5f9;
-  color-scheme: dark;
+  background-color: #008080;
+  color: #000000;
   overflow-x: hidden;
   max-width: 100vw;
   width: 100%;
@@ -24,9 +21,9 @@ html {
 }
 
 body {
-  background-color: #07090b;
-  color: #f1f5f9;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #008080;
+  color: #000000;
+  font-family: Tahoma, "MS Sans Serif", Arial, sans-serif;
   overflow-x: hidden;
   max-width: 100vw;
   width: 100%;
@@ -36,196 +33,117 @@ body {
 }
 
 ::selection {
-  background-color: #4dff88;
-  color: #07090b;
+  background-color: #000080;
+  color: #ffffff;
 }
 
-/* Custom Scrollbar */
+/* Sharp Retro Scrollbars (no rounded corners) */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 14px;
+  height: 14px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #07090b;
+  background: #dfdfdf;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e2634;
-  border-radius: 4px;
+  background: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+  border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4dff88;
+  background: #d0d0d0;
 }
 
-/* Focus styles - completely eliminate borders/outlines on inputs */
-:focus-visible {
-  outline: none;
+/* Accessible Win95 dotted focus ring; keep console input borderless */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: 1px;
 }
 
-input, textarea, [contenteditable] {
+#dos-command-input,
+#dos-command-input:focus,
+#dos-command-input:focus-visible {
   outline: none !important;
-  border-color: transparent !important;
-}
-
-input:focus, input:focus-visible, textarea:focus, textarea:focus-visible {
-  outline: none !important;
+  border: none !important;
   box-shadow: none !important;
-  border-color: transparent !important;
 }
 
-/* Scanline Overlay (Pliny.gg inspired, cyber green) */
-.scanlines-ambient {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 99;
-  opacity: 0.35;
+/* Windows 95 3D Bevels (strictly sharp corners) */
+.win95-outset {
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+  box-shadow: inset 1px 1px 0px #dfdfdf, inset -1px -1px 0px #808080;
+}
+
+.win95-sunken {
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0px #000000, inset -1px -1px 0px #dfdfdf;
+}
+
+.win95-btn {
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+  box-shadow: inset -1px -1px 0px #808080;
+}
+
+.win95-btn:active {
+  border-top: 2px solid #000000;
+  border-left: 2px solid #000000;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  box-shadow: inset 1px 1px 0px #808080;
+}
+
+/* Blinking DOS Block Cursor */
+@keyframes dosBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.dos-cursor-blink {
+  animation: dosBlink 1s steps(1) infinite;
+}
+
+/* Optional CRT Scanlines inside Console Viewport */
+.dos-crt-overlay {
   background-image: repeating-linear-gradient(
     to bottom,
-    rgba(77, 255, 136, 0.04) 0px,
-    rgba(77, 255, 136, 0.04) 1px,
-    transparent 1px,
-    transparent 3px
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.35) 2px,
+    rgba(0, 0, 0, 0.35) 4px
   );
 }
 
-/* Noise Texture */
-.noise-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.02;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.8) 1px, transparent 0);
-  background-size: 24px 24px;
-}
-
-/* Kinetic Gradient Sweep for Headings (Pliny.gg inspired) */
-.kinetic-sweep {
-  background-image: linear-gradient(110deg, #4dff88 0%, #baffd9 25%, #61e7ff 50%, #4dff88 100%);
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  animation: sweep 8s linear infinite;
-}
-
-@keyframes sweep {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: -200% 50%;
+@media (prefers-reduced-motion: reduce) {
+  .dos-cursor-blink {
+    animation: none;
   }
 }
 
-/* Phosphor Glow Utilities */
-.glow-green {
-  text-shadow: 0 0 12px rgba(77, 255, 136, 0.45), 0 0 24px rgba(77, 255, 136, 0.2);
-}
-
-.glow-cyan {
-  text-shadow: 0 0 12px rgba(97, 231, 255, 0.45);
-}
-
-.box-glow-green {
-  box-shadow: 0 0 20px -5px rgba(77, 255, 136, 0.2);
-}
-
-.glow-red {
-  text-shadow: 0 0 12px rgba(248, 113, 113, 0.45), 0 0 24px rgba(248, 113, 113, 0.2);
-}
-
-.footer-motto-glow {
-  text-shadow: 0 0 12px rgba(77, 255, 136, 0.6), 0 0 24px rgba(77, 255, 136, 0.3);
-}
-
-.footer-motto-active {
-  color: #4dff88 !important;
-  text-shadow: 0 0 12px rgba(77, 255, 136, 0.6), 0 0 24px rgba(77, 255, 136, 0.3);
-  transition: color 0.3s ease, text-shadow 0.3s ease;
-}
-
-/* Pliny-style cartouche ornament for section heads */
-.cartouche-badge {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #4dff88 !important;
-  text-shadow: 0 0 10px rgba(77, 255, 136, 0.55), 0 0 20px rgba(77, 255, 136, 0.25);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  max-width: 100%;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.cartouche-badge::before {
-  content: "⊰-••✦••-⦑";
-  color: #4dff88 !important;
-  opacity: 1;
-  text-shadow: 0 0 8px rgba(77, 255, 136, 0.6);
-}
-
-.cartouche-badge::after {
-  content: "⦒-••✦••-⊱";
-  color: #4dff88 !important;
-  opacity: 1;
-  text-shadow: 0 0 8px rgba(77, 255, 136, 0.6);
-}
-
-@media (max-width: 640px) {
-  .cartouche-badge {
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    gap: 0.25rem;
-  }
-  .cartouche-badge::before {
-    content: "•-⦑";
-  }
-  .cartouche-badge::after {
-    content: "⦒-•";
-  }
-}
-
-/* Terminal Cursor Blink */
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.cursor-blink {
-  animation: blink 1s steps(1) infinite;
-}
-
-/* Grid Background */
-.grid-pattern {
-  background-size: 32px 32px;
-  background-image: linear-gradient(to right, rgba(30, 38, 52, 0.5) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgba(30, 38, 52, 0.5) 1px, transparent 1px);
-}
-
-
-/* Hide scrollbar completely across all browsers */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Custom Broken Computer Cursor Styles */
+/* Custom Broken Computer Cursor Styles (Preserved Unchanged) */
 @media (pointer: fine) {
   body.has-custom-cursor,
   body.has-custom-cursor a,
@@ -291,127 +209,3 @@ input:focus, input:focus-visible, textarea:focus, textarea:focus-visible {
   50% { transform: translate(1px, -2.5px); opacity: 0.7; }
   75% { transform: translate(4px, -1px); opacity: 0.9; }
 }
-
-@keyframes glitchPulseLine {
-  0%, 100% { opacity: 0.3; height: 1px; }
-  50% { opacity: 0.9; height: 3px; }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.25s ease-out forwards;
-}
-
-/* CRT Phosphor Pulse / Breathing Glow for AYUSH SINGH (Option 1) */
-@keyframes phosphorPulse {
-  0%, 100% {
-    filter: drop-shadow(0 0 8px rgba(77, 255, 136, 0.35)) drop-shadow(0 0 16px rgba(77, 255, 136, 0.15));
-    opacity: 0.9;
-  }
-  50% {
-    filter: drop-shadow(0 0 16px rgba(77, 255, 136, 0.75)) drop-shadow(0 0 32px rgba(77, 255, 136, 0.35)) drop-shadow(0 0 4px rgba(97, 231, 255, 0.5));
-    opacity: 1;
-    color: #5eff99;
-  }
-}
-
-.crt-phosphor-pulse {
-  animation: phosphorPulse 3.5s ease-in-out infinite;
-  will-change: filter, opacity, color;
-}
-
-@keyframes ambientBackdropPulse {
-  0%, 100% {
-    opacity: 0.4;
-    transform: scale(0.98);
-  }
-  50% {
-    opacity: 0.9;
-    transform: scale(1.02);
-  }
-}
-
-.crt-backdrop-pulse {
-  animation: ambientBackdropPulse 3.5s ease-in-out infinite;
-  will-change: opacity, transform;
-}
-
-/* Terminal Scanline Sweep Animation (Option 2) */
-@keyframes scanlineSweep {
-  0% {
-    top: -30%;
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    top: 115%;
-    opacity: 0;
-  }
-}
-
-.crt-scanline-sweep {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 28px;
-  background: linear-gradient(180deg, transparent 0%, rgba(77, 255, 136, 0.22) 50%, transparent 100%);
-  mix-blend-mode: screen;
-  pointer-events: none;
-  animation: scanlineSweep 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  will-change: top, opacity;
-}
-
-.crt-scanline-sweep::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 1.5px;
-  background: rgba(186, 255, 217, 0.9);
-  box-shadow: 0 0 10px #4dff88, 0 0 20px #4dff88;
-}
-
-/* Mainframe Line-by-Line Stream-In Animation (Option 5) */
-@keyframes lineStreamIn {
-  0% {
-    opacity: 0;
-    transform: translateX(-6px);
-    filter: brightness(2.2) drop-shadow(0 0 20px rgba(77, 255, 136, 0.9));
-  }
-  25% {
-    opacity: 1;
-    transform: translateX(0);
-    filter: brightness(1.7) drop-shadow(0 0 25px rgba(77, 255, 136, 0.8));
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-    filter: brightness(1) drop-shadow(0 0 10px rgba(77, 255, 136, 0.45));
-  }
-}
-
-.line-stream-in {
-  opacity: 0;
-  animation: lineStreamIn 0.35s ease-out forwards;
-  will-change: opacity, transform, filter;
-}
-
-
-
-

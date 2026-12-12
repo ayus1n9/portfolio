@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource/vt323/400.css";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -40,11 +41,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark scroll-smooth overflow-x-hidden w-full max-w-full">
+    <html lang="en" className="overflow-x-hidden w-full max-w-full">
       <head />
-      <body className="bg-cyber-bg text-cyber-text antialiased selection:bg-cyber-green selection:text-cyber-bg min-h-screen overflow-x-hidden w-full max-w-full">
-        <div className="scanlines-ambient" aria-hidden="true" />
-        <div className="noise-overlay" aria-hidden="true" />
+      <body className="bg-[#008080] text-black antialiased selection:bg-[#000080] selection:text-white min-h-screen overflow-x-hidden w-full max-w-full">
         {children}
       </body>
     </html>
