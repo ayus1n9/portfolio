@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -11,9 +13,19 @@
   font-display: swap;
 }
 
+:root {
+  --bg-root: #07090b;
+  --bg-surface: #0d1117;
+  --accent-green: #4dff88;
+  --accent-cyan: #61e7ff;
+  --border-subtle: #1e2634;
+}
+
 html {
-  background-color: #008080;
-  color: #000000;
+  scroll-behavior: smooth;
+  background-color: #07090b;
+  color: #f1f5f9;
+  color-scheme: dark;
   overflow-x: hidden;
   max-width: 100vw;
   width: 100%;
@@ -21,9 +33,9 @@ html {
 }
 
 body {
-  background-color: #008080;
-  color: #000000;
-  font-family: Tahoma, "MS Sans Serif", Arial, sans-serif;
+  background-color: #07090b;
+  color: #f1f5f9;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   overflow-x: hidden;
   max-width: 100vw;
   width: 100%;
@@ -33,39 +45,34 @@ body {
 }
 
 ::selection {
-  background-color: #000080;
-  color: #ffffff;
+  background-color: #4dff88;
+  color: #07090b;
 }
 
-/* Sharp Retro Scrollbars (no rounded corners) */
+/* Scrollbar */
 ::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #dfdfdf;
+  background: #07090b;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c0c0c0;
-  border-top: 2px solid #ffffff;
-  border-left: 2px solid #ffffff;
-  border-right: 2px solid #000000;
-  border-bottom: 2px solid #000000;
-  border-radius: 0;
+  background: #1e2634;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #d0d0d0;
+  background: #4dff88;
 }
 
-/* Accessible Win95 dotted focus ring; keep console input borderless */
+/* Accessible focus outlines; keep console command input borderless */
 a:focus-visible,
 button:focus-visible,
 select:focus-visible {
-  outline: 1px dotted #000000;
-  outline-offset: 1px;
+  outline: 1px dotted #4dff88;
+  outline-offset: 2px;
 }
 
 #dos-command-input,
@@ -74,6 +81,58 @@ select:focus-visible {
   outline: none !important;
   border: none !important;
   box-shadow: none !important;
+}
+
+/* Footer motto and section cartouche styles (for Contact + Footer views) */
+.footer-motto-active {
+  color: #4dff88 !important;
+  text-shadow: 0 0 12px rgba(77, 255, 136, 0.6), 0 0 24px rgba(77, 255, 136, 0.3);
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.cartouche-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #4dff88 !important;
+  text-shadow: 0 0 10px rgba(77, 255, 136, 0.55), 0 0 20px rgba(77, 255, 136, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.cartouche-badge::before {
+  content: "⊰-••✦••-⦑";
+  color: #4dff88 !important;
+  opacity: 1;
+  text-shadow: 0 0 8px rgba(77, 255, 136, 0.6);
+}
+
+.cartouche-badge::after {
+  content: "⦒-••✦••-⊱";
+  color: #4dff88 !important;
+  opacity: 1;
+  text-shadow: 0 0 8px rgba(77, 255, 136, 0.6);
+}
+
+@media (max-width: 640px) {
+  .cartouche-badge {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    gap: 0.25rem;
+  }
+  .cartouche-badge::before {
+    content: "•-⦑";
+  }
+  .cartouche-badge::after {
+    content: "⦒-•";
+  }
 }
 
 /* Windows 95 3D Bevels (strictly sharp corners) */

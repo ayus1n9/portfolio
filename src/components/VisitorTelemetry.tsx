@@ -29,10 +29,10 @@ export default function VisitorTelemetry() {
 
         if (res.ok) {
           const data = await res.json();
-          if (data && data.success !== false) {
-            const detectedIp = data.ip || "UNKNOWN";
-            const detectedDns = data.connection?.domain || "1.1.1.1";
-            const detectedIsp = data.connection?.isp || data.connection?.org || "DIRECT_CARRIER";
+          if (data && data.success !== false && data.ip) {
+            const detectedIp = data.ip || "unavailable";
+            const detectedDns = data.connection?.domain || "unavailable";
+            const detectedIsp = data.connection?.isp || data.connection?.org || "unavailable";
 
             if (isMounted) {
               setInfo({
@@ -58,8 +58,8 @@ export default function VisitorTelemetry() {
           if (isMounted && ipData?.ip) {
             setInfo({
               ip: ipData.ip,
-              dns: "1.1.1.1",
-              isp: "GATEWAY",
+              dns: "unavailable",
+              isp: "unavailable",
               loaded: true,
             });
             return;
@@ -71,9 +71,9 @@ export default function VisitorTelemetry() {
 
       if (isMounted) {
         setInfo({
-          ip: "127.0.0.1",
-          dns: "1.1.1.1",
-          isp: "LOCAL_HOST",
+          ip: "unavailable",
+          dns: "unavailable",
+          isp: "unavailable",
           loaded: true,
         });
       }
