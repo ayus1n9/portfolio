@@ -19,8 +19,10 @@ import {
 import DosOutputRenderer, { ConsoleTheme } from "./DosOutputRenderer";
 import Contact from "./Contact";
 import Footer from "./Footer";
+import Win95GameWindow, { PixelGameId, PIXEL_GAMES_META } from "./Win95Games";
 import {
   DosPromptLogoIcon,
+  FolderPixelIcon,
   CopyToolbarIcon,
   FullscreenToolbarIcon,
   CrtToolbarIcon,
@@ -97,6 +99,10 @@ type WindowState = "maximized" | "minimized" | "closed";
 
 export default function Win95Desktop() {
   const [windowState, setWindowState] = useState<WindowState>("maximized");
+  const [startMenuOpen, setStartMenuOpen] = useState(false);
+  const [gamesSubmenuOpen, setGamesSubmenuOpen] = useState(false);
+  const [activeGame, setActiveGame] = useState<PixelGameId | null>(null);
+  const [clockText, setClockText] = useState("");
 
   // Boot & reduced motion
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -205,18 +211,35 @@ export default function Win95Desktop() {
     return () => timers.forEach(clearTimeout);
   }, [bootStage, reducedMotion]);
 
-  // Allow keypress to skip boot screen immediately
+  // Allow keypress to skip boot screen immediately, or Escape to close Start menu
   useEffect(() => {
-    if (bootStage !== "booting") return;
     const handleGlobalKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
+      if (bootStage === "booting" && (e.key === "Enter" || e.key === " " || e.key === "Escape")) {
         e.preventDefault();
         setBootStage("ready");
+        return;
+      }
+      if (e.key === "Escape" && startMenuOpen) {
+        setStartMenuOpen(false);
+        setGamesSubmenuOpen(false);
       }
     };
     window.addEventListener("keydown", handleGlobalKey);
     return () => window.removeEventListener("keydown", handleGlobalKey);
-  }, [bootStage]);
+  }, [bootStage, startMenuOpen]);
+
+  // Taskbar live clock (HH:MM)
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      setClockText(
+        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
+      );
+    };
+    updateClock();
+    const id = setInterval(updateClock, 30000);
+    return () => clearInterval(id);
+  }, []);
 
   // Track Fullscreen API state
   useEffect(() => {
@@ -424,35 +447,30 @@ export default function Win95Desktop() {
       : { fontSize: fontSizeOption, lineHeight: "1.45" };
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-cyber-bg text-cyber-text relative">
-      {/* Background Portfolio Sections (Images 2 & 3: Contact & Footer) - visible behind MS-DOS and full screen when closed */}
-      <div aria-hidden={isWindowVisible} className="w-full max-w-full overflow-x-hidden">
+    <div
+      className="min-h-screen w-full max-w-full overflow-x-hidden bg-cyber-bg text-cyber-text relative"
+      onClick={() => {
+        if (startMenuOpen) {
+          setStartMenuOpen(false);
+          setGamesSubmenuOpen(false);
+        }
+      }}
+    >
+      {/* Background Portfolio Sections (Images 2 & 3: Contact & Footer) */}
+      <div aria-hidden={isWindowVisible} className="w-full max-w-full overflow-x-hidden pb-[36px]">
         <Contact />
         <Footer />
       </div>
 
-      {/* Reopen MS-DOS Button when Closed or Minimized */}
-      {!isWindowVisible && (
-        <button
-          type="button"
-          onClick={handleReopenTerminal}
-          className="fixed top-3 left-3 z-40 win95-btn px-2.5 py-1 flex items-center gap-1.5 font-win95 text-[11px] font-bold text-black cursor-pointer"
-          aria-label="Open AYUSH-DOS Prompt"
-        >
-          <DosPromptLogoIcon size={14} />
-          <span>AYUSH-DOS Prompt</span>
-        </button>
-      )}
-
-      {/* Floating MS-DOS Prompt Overlay (no desktop icons behind it) */}
+      {/* Maximized MS-DOS Prompt Window (no scrollbar visible on box; sits above Taskbar) */}
       {isWindowVisible && (
         <div
           ref={overlayRef}
-          className="fixed inset-0 z-30 flex items-center justify-center bg-black/55 p-0"
+          className="fixed inset-x-0 top-0 bottom-[32px] z-30 flex items-center justify-center bg-black/55 p-0"
         >
           <section
             aria-label="AYUSH-DOS Prompt Window"
-            className="win95-outset bg-[#C0C0C0] flex flex-col font-win95 p-0.5 w-full h-[100dvh]"
+            className="win95-outset bg-[#C0C0C0] flex flex-col font-win95 p-0.5 w-full h-full"
           >
             {/* 1. Win95 Navy Title Bar */}
             <header
@@ -630,7 +648,7 @@ export default function Win95Desktop() {
               <div
                 ref={consoleRef}
                 onClick={focusPrompt}
-                className="flex-1 overflow-y-auto overflow-x-hidden p-2.5 sm:p-4 font-dos text-[13px] sm:text-[15px] leading-[1.4] select-text space-y-4 relative z-0"
+                className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar p-2.5 sm:p-4 font-dos text-[13px] sm:text-[15px] leading-[1.4] select-text space-y-4 relative z-0"
                 style={consoleFontSizeStyle}
                 role="log"
                 aria-live="polite"
@@ -721,6 +739,211 @@ export default function Win95Desktop() {
           </section>
         </div>
       )}
+
+      {/* Active Pixelated Retro Game Window */}
+      {activeGame && (
+        <Win95GameWindow
+          gameId={activeGame}
+          onClose={() => setActiveGame(null)}
+        />
+      )}
+
+      {/* Win95 Start Menu */}
+      {startMenuOpen && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="fixed bottom-[32px] left-1 z-50 flex items-end"
+          role="menu"
+          aria-label="AYUSH-DOS Start Menu"
+        >
+          <div className="win95-outset bg-[#C0C0C0] w-[225px] flex">
+            <div className="w-[24px] bg-[#000080] text-[#C0C0C0] flex items-end justify-center pb-2 font-bold text-[11px] tracking-widest select-none">
+              <span className="[writing-mode:vertical-rl] rotate-180">AYUSH-DOS</span>
+            </div>
+
+            <div className="flex-1 py-1 text-[12px] text-black font-win95">
+              {/* Programs & Games */}
+              <div
+                className="relative"
+                onMouseEnter={() => setGamesSubmenuOpen(true)}
+              >
+                <button
+                  type="button"
+                  onClick={() => setGamesSubmenuOpen((v) => !v)}
+                  aria-expanded={gamesSubmenuOpen}
+                  className={`w-full text-left px-2.5 py-1.5 flex items-center justify-between gap-2 cursor-pointer ${
+                    gamesSubmenuOpen
+                      ? "bg-[#000080] text-white"
+                      : "hover:bg-[#000080] hover:text-white"
+                  }`}
+                >
+                  <span className="flex items-center gap-2 font-bold">
+                    <FolderPixelIcon size={16} />
+                    <span>Games (Pixel)</span>
+                  </span>
+                  <span className="text-[10px]">▸</span>
+                </button>
+
+                {/* Inline Accordion on Small Mobile */}
+                {gamesSubmenuOpen && (
+                  <div className="sm:hidden bg-[#DFDFDF] border-y border-[#808080] pl-4 py-0.5">
+                    {PIXEL_GAMES_META.map((game) => (
+                      <button
+                        key={game.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveGame(game.id);
+                          setStartMenuOpen(false);
+                          setGamesSubmenuOpen(false);
+                        }}
+                        className="w-full text-left px-2 py-1 hover:bg-[#000080] hover:text-white flex items-center gap-2 text-[11px] cursor-pointer"
+                      >
+                        <span className="inline-flex items-center justify-center w-[14px] h-[14px] bg-black text-[#55FF55] font-dos text-[11px] font-bold">
+                          {game.iconLabel}
+                        </span>
+                        <span>{game.title}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  handleReopenTerminal();
+                  setStartMenuOpen(false);
+                  setGamesSubmenuOpen(false);
+                }}
+                className="w-full text-left px-2.5 py-1.5 hover:bg-[#000080] hover:text-white flex items-center gap-2 font-bold cursor-pointer"
+              >
+                <DosPromptLogoIcon size={16} />
+                <span>AYUSH-DOS Prompt</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setWindowState("closed");
+                  setStartMenuOpen(false);
+                  setGamesSubmenuOpen(false);
+                }}
+                className="w-full text-left px-2.5 py-1 hover:bg-[#000080] hover:text-white cursor-pointer"
+              >
+                View Contact &amp; Footer
+              </button>
+
+              <div className="border-t border-[#808080] border-b border-white my-1" />
+
+              {["EXPERIENCE", "PROJECTS", "ARSENAL", "MEDIA", "CONTACT"].map((cmd) => (
+                <button
+                  key={cmd}
+                  type="button"
+                  onClick={() => {
+                    runCommand(cmd, true);
+                    setStartMenuOpen(false);
+                    setGamesSubmenuOpen(false);
+                  }}
+                  className="w-full text-left px-2.5 py-1 hover:bg-[#000080] hover:text-white cursor-pointer"
+                >
+                  {cmd}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Desktop Cascading Games Submenu */}
+          {gamesSubmenuOpen && (
+            <div className="hidden sm:block win95-outset bg-[#C0C0C0] w-[180px] py-1 text-[12px] text-black font-win95 mb-[120px] -ml-[2px]">
+              {PIXEL_GAMES_META.map((game) => (
+                <button
+                  key={game.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveGame(game.id);
+                    setStartMenuOpen(false);
+                    setGamesSubmenuOpen(false);
+                  }}
+                  className="w-full text-left px-2.5 py-1.5 hover:bg-[#000080] hover:text-white flex items-center gap-2 cursor-pointer"
+                >
+                  <span className="inline-flex items-center justify-center w-[16px] h-[16px] bg-black text-[#55FF55] font-dos text-[12px] font-bold border border-[#808080]">
+                    {game.iconLabel}
+                  </span>
+                  <span>{game.title}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Persistent Win95 Taskbar */}
+      <div
+        className="fixed bottom-0 left-0 right-0 h-[32px] w-full bg-[#C0C0C0] border-t-2 border-white px-1 flex items-center justify-between gap-2 z-50 font-win95 select-none"
+        role="region"
+        aria-label="Desktop taskbar"
+      >
+        <div className="flex items-center gap-1.5 min-w-0">
+          {/* Start Button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setStartMenuOpen((prev) => {
+                if (prev) setGamesSubmenuOpen(false);
+                return !prev;
+              });
+            }}
+            className={`${
+              startMenuOpen ? "win95-sunken bg-[#DFDFDF]" : "win95-btn"
+            } h-[24px] px-2 flex items-center gap-1.5 text-[11px] font-bold text-black cursor-pointer shrink-0`}
+            aria-expanded={startMenuOpen}
+            aria-label="Open Start menu"
+          >
+            <DosPromptLogoIcon size={14} />
+            <span>Start</span>
+          </button>
+
+          <div className="w-[2px] h-[22px] border-l border-[#808080] border-r border-white" aria-hidden="true" />
+
+          {/* MS-DOS Command Box Taskbar Icon (always present to reopen/toggle) */}
+          <button
+            type="button"
+            onClick={() => {
+              if (isWindowVisible) {
+                setWindowState("minimized");
+              } else {
+                handleReopenTerminal();
+              }
+            }}
+            className={`${
+              isWindowVisible ? "win95-sunken bg-[#DFDFDF] font-bold" : "win95-btn"
+            } h-[24px] px-2.5 flex items-center gap-1.5 text-[11px] text-black cursor-pointer truncate max-w-[180px]`}
+            aria-label={isWindowVisible ? "Minimize AYUSH-DOS Prompt" : "Open AYUSH-DOS Prompt"}
+          >
+            <DosPromptLogoIcon size={14} />
+            <span className="truncate">AYUSH-DOS Prompt</span>
+          </button>
+
+          {/* Active Game Window Tab */}
+          {activeGame && (
+            <button
+              type="button"
+              onClick={() => setActiveGame(null)}
+              className="win95-sunken bg-[#DFDFDF] h-[24px] px-2 flex items-center gap-1 text-[11px] font-bold text-black cursor-pointer truncate max-w-[140px]"
+              title="Click to close active game"
+            >
+              <span>{PIXEL_GAMES_META.find((g) => g.id === activeGame)?.title}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Clock Tray */}
+        <div className="win95-sunken h-[24px] px-2.5 flex items-center gap-2 text-[11px] text-black shrink-0">
+          <span className="inline-block w-2 h-2 bg-[#008000]" aria-hidden="true" />
+          <span>{clockText || "--:--"}</span>
+        </div>
+      </div>
     </div>
   );
 }

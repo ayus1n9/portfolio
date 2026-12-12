@@ -49,6 +49,18 @@ body {
   color: #07090b;
 }
 
+/* Hide scrollbar utility (used on console viewport when open) */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
