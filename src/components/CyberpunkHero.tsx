@@ -37,6 +37,73 @@ interface Drifter {
   alpha: number;
 }
 
+interface UfoGeometry {
+  rings: { d: string; bright: boolean }[];
+  ribs: { d: string; front: boolean }[];
+  rimLights: { x: number; y: number; front: boolean }[];
+}
+
+function buildGridUfo(): UfoGeometry {
+  const cx = 160;
+  const cy = 92;
+  const tilt = (24 * Math.PI) / 180;
+  const sinT = Math.sin(tilt);
+  const cosT = Math.cos(tilt);
+
+  // Parametric saucer profile: (radial r, vertical yOffset up negative)
+  // From top dome zenith -> dome base -> outer wide rim -> lower belly emitter
+  const profile: { r: number; y: number; bright?: boolean }[] = [
+    { r: 12, y: -36 },
+    { r: 28, y: -31 },
+    { r: 42, y: -22 },
+    { r: 50, y: -11, bright: true }, // dome seam
+    { r: 74, y: -7 },
+    { r: 96, y: -3 },
+    { r: 114, y: 0, bright: true }, // primary saucer equator rim
+    { r: 92, y: 8 },
+    { r: 64, y: 15 },
+    { r: 36, y: 20, bright: true }, // emitter ring
+  ];
+
+  const proj = (r: number, yLocal: number, thetaDeg: number) => {
+    const th = (thetaDeg * Math.PI) / 180;
+    const x3 = r * Math.cos(th);
+    const z3 = r * Math.sin(th);
+    const yRot = yLocal * cosT + z3 * sinT;
+    const zRot = -yLocal * sinT + z3 * cosT;
+    return { x: cx + x3, y: cy + yRot, z: zRot };
+  };
+
+  const rings = profile.map((ring) => {
+    const cmds: string[] = [];
+    for (let th = 0; th <= 360; th += 8) {
+      const p = proj(ring.r, ring.y, th);
+      cmds.push(`${th === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+    }
+    return { d: `${cmds.join(" ")} Z`, bright: Boolean(ring.bright) };
+  });
+
+  const ribs: { d: string; front: boolean }[] = [];
+  for (let th = 0; th < 360; th += 20) {
+    const pts = [{ x: cx, y: cy - 38 * cosT }, ...profile.map((ring) => proj(ring.r, ring.y, th))];
+    const d = pts
+      .map((p, idx) => `${idx === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ");
+    const front = Math.sin((th * Math.PI) / 180) >= 0;
+    ribs.push({ d, front });
+  }
+
+  const rimLights: { x: number; y: number; front: boolean }[] = [];
+  for (let th = 0; th < 360; th += 30) {
+    const p = proj(106, -1, th);
+    rimLights.push({ x: p.x, y: p.y, front: p.z >= 0 });
+  }
+
+  return { rings, ribs, rimLights };
+}
+
+const GRID_UFO = buildGridUfo();
+
 export default function CyberpunkHero({ onOpenDos }: CyberpunkHeroProps) {
   const cosmosCanvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -250,30 +317,111 @@ export default function CyberpunkHero({ onOpenDos }: CyberpunkHeroProps) {
 
         {/* Centerpiece Cosmic Hero Copy & Sci-Fi Silhouettes (Clean without pyramid spire or top nav) */}
         <div className="relative z-10 px-4 sm:px-10 pt-14 pb-20 sm:pt-20 sm:pb-24 flex flex-col md:flex-row items-center justify-center gap-8 md:gap-14 lg:gap-20">
-          {/* Left Sci-Fi Hovercraft & Tower SVG Illustration */}
-          <div className="hidden md:flex items-end justify-center w-[280px] lg:w-[320px] shrink-0 select-none pointer-events-none" aria-hidden="true">
-            <svg viewBox="0 0 300 210" className="w-full h-auto drop-shadow-[0_0_24px_rgba(0,212,255,0.28)]" fill="none">
-              {/* Observation Spire */}
-              <polygon points="56,195 66,75 74,75 84,195" fill="#182b78" />
-              <ellipse cx="70" cy="68" rx="28" ry="8" fill="#2a3bff" />
-              <ellipse cx="70" cy="65" rx="20" ry="5" fill="#70b5ff" opacity="0.65" />
-              <rect x="68" y="34" width="4" height="30" fill="#2a3bff" />
-              <circle cx="70" cy="34" r="2.5" fill="#00d4ff" className="animate-pulse" />
-              {/* Gently Floating Hovercraft Silhouette with Cyan Underglow */}
-              <g className="patr-hover-float">
-                <ellipse cx="195" cy="140" rx="52" ry="12" fill="#00d4ff" opacity="0.22" />
-                <path d="M135 124 L172 95 L235 88 L268 106 L250 128 L160 132 Z" fill="#1b3a96" stroke="#00d4ff" strokeWidth="1.5" />
-                <path d="M168 104 L218 99 L232 108 L175 113 Z" fill="#00d4ff" opacity="0.85" />
-                <polygon points="142,126 172,124 156,138" fill="#00d4ff" />
-                <polygon points="212,128 242,124 226,138" fill="#00d4ff" />
-                <path d="M138 124 L60 142 L134 130 Z" fill="url(#patrTrail)" opacity="0.65" />
-              </g>
+          {/* Left 3D Wireframe Grid UFO & Alien Tractor Beam Illustration */}
+          <div className="hidden md:flex items-center justify-center w-[280px] lg:w-[320px] shrink-0 select-none pointer-events-none" aria-hidden="true">
+            <svg viewBox="0 0 320 260" className="w-full h-auto drop-shadow-[0_0_26px_rgba(0,212,255,0.34)]" fill="none">
               <defs>
-                <linearGradient id="patrTrail" x1="138" y1="126" x2="60" y2="142" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#00d4ff" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#00d4ff" stopOpacity="0" />
+                <linearGradient id="ufoBeamGrad" x1="160" y1="112" x2="160" y2="246" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#00d4ff" stopOpacity="0.44" />
+                  <stop offset="48%" stopColor="#38bdf8" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#0284c7" stopOpacity="0" />
                 </linearGradient>
+                <radialGradient id="ufoDomeGlow" cx="50%" cy="55%" r="55%">
+                  <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.55" />
+                  <stop offset="65%" stopColor="#1d4ed8" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#040b38" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id="ufoRimShadow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#07134d" stopOpacity="0.92" />
+                  <stop offset="85%" stopColor="#050d3a" stopOpacity="0.72" />
+                  <stop offset="100%" stopColor="#030724" stopOpacity="0.35" />
+                </radialGradient>
               </defs>
+
+              {/* Ground Beam Scan Halo */}
+              <ellipse cx="160" cy="242" rx="88" ry="14" stroke="#00d4ff" strokeWidth="1" strokeDasharray="4 4" opacity="0.42" />
+              <ellipse cx="160" cy="242" rx="58" ry="9" fill="#00d4ff" opacity="0.14" />
+
+              {/* Translucent Grid Tractor Beam Cone */}
+              <polygon points="124,112 196,112 246,242 74,242" fill="url(#ufoBeamGrad)" />
+              {[-1, -0.66, -0.33, 0, 0.33, 0.66, 1].map((t, i) => (
+                <line
+                  key={`beam-ray-${i}`}
+                  x1={160 + t * 36}
+                  y1="112"
+                  x2={160 + t * 86}
+                  y2="242"
+                  stroke="#38bdf8"
+                  strokeWidth={Math.abs(t) === 1 ? "1.1" : "0.75"}
+                  opacity={Math.abs(t) === 1 ? "0.52" : "0.3"}
+                />
+              ))}
+              {[
+                { y: 136, rx: 46, ry: 9, op: 0.5 },
+                { y: 162, rx: 56, ry: 10.5, op: 0.42 },
+                { y: 188, rx: 66, ry: 12, op: 0.34 },
+                { y: 215, rx: 76, ry: 13, op: 0.24 },
+              ].map((ring, idx) => (
+                <ellipse
+                  key={`beam-ring-${idx}`}
+                  cx="160"
+                  cy={ring.y}
+                  rx={ring.rx}
+                  ry={ring.ry}
+                  stroke="#7dd3fc"
+                  strokeWidth="0.9"
+                  strokeDasharray={idx % 2 === 0 ? undefined : "5 4"}
+                  opacity={ring.op}
+                />
+              ))}
+
+              {/* Floating Tilted 3D Wireframe Flying Saucer */}
+              <g className="patr-hover-float" transform="rotate(-7 160 92)">
+                {/* Dark translucent hull fill so saucer reads cleanly over background stars */}
+                <ellipse cx="160" cy="94" rx="114" ry="44" fill="url(#ufoRimShadow)" opacity="0.72" />
+                <ellipse cx="160" cy="78" rx="52" ry="30" fill="url(#ufoDomeGlow)" />
+
+                {/* Back hemisphere ribs (subtle depth) */}
+                {GRID_UFO.ribs
+                  .filter((r) => !r.front)
+                  .map((r, i) => (
+                    <path key={`ufo-rib-back-${i}`} d={r.d} stroke="#3b82f6" strokeWidth="0.7" opacity="0.34" />
+                  ))}
+
+                {/* Concentric saucer hull & dome latitude grid rings */}
+                {GRID_UFO.rings.map((ring, i) => (
+                  <path
+                    key={`ufo-ring-${i}`}
+                    d={ring.d}
+                    stroke={ring.bright ? "#00d4ff" : "#7dd3fc"}
+                    strokeWidth={ring.bright ? "1.35" : "0.85"}
+                    opacity={ring.bright ? "0.95" : "0.58"}
+                  />
+                ))}
+
+                {/* Front hemisphere meridian wireframe struts */}
+                {GRID_UFO.ribs
+                  .filter((r) => r.front)
+                  .map((r, i) => (
+                    <path key={`ufo-rib-front-${i}`} d={r.d} stroke="#bae6fd" strokeWidth="0.95" opacity="0.78" />
+                  ))}
+
+                {/* Glowing alien energy rim lights */}
+                {GRID_UFO.rimLights.map((light, i) => (
+                  <circle
+                    key={`ufo-light-${i}`}
+                    cx={light.x.toFixed(1)}
+                    cy={light.y.toFixed(1)}
+                    r={light.front ? "2.6" : "1.8"}
+                    fill={light.front ? "#ffffff" : "#38bdf8"}
+                    opacity={light.front ? "0.96" : "0.45"}
+                  />
+                ))}
+
+                {/* Central Dome Beacon & Bottom Emitter Core */}
+                <circle cx="160" cy="56" r="3" fill="#00d4ff" className="animate-pulse" />
+                <ellipse cx="160" cy="111" rx="22" ry="6" fill="#00d4ff" opacity="0.48" />
+              </g>
             </svg>
           </div>
 
