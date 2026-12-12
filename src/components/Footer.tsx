@@ -19,28 +19,41 @@ function gaussian(x: number, mu: number, sigma: number) {
   return Math.exp(-0.5 * d * d);
 }
 
-// Sculpted 3D mountain heightfield matching Image 2 (tall left peak, deep central pass, rolling peaks in front of globe)
+// Sculpted 3D mountain heightfield with lush undulating peaks, valleys, and foreground knolls
 function mountainTerrainY(x: number, depthT: number): number {
   const u = x / SCENE_WIDTH;
 
   const skylineHeight =
-    26 * gaussian(u, 0.03, 0.08) +
-    48 * gaussian(u, 0.16, 0.09) +
-    152 * gaussian(u, 0.305, 0.072) + // tall dramatic left mountain peak
-    76 * gaussian(u, 0.56, 0.095) + // mid shoulder
-    114 * gaussian(u, 0.725, 0.088) + // rounded peak sitting right in front of the rising globe
-    56 * gaussian(u, 0.94, 0.085);
+    34 * gaussian(u, 0.02, 0.065) +
+    64 * gaussian(u, 0.14, 0.075) +
+    154 * gaussian(u, 0.305, 0.068) + // tall dramatic left mountain summit
+    82 * gaussian(u, 0.545, 0.085) + // mid rolling ridge
+    112 * gaussian(u, 0.725, 0.082) + // rounded peak cradling the rising globe
+    66 * gaussian(u, 0.925, 0.078);
 
-  // Foreground foothill undulations across the slope (create overlapping 3D ridges on descent)
+  // Foreground foothill knolls + sinusoidal topographic waves for overlapping 3D curves
+  const midWaveEnvelope = Math.sin(depthT * Math.PI);
   const foothillWaves =
-    Math.sin(depthT * Math.PI) *
-    (36 * gaussian(u, 0.22, 0.08) +
-      42 * gaussian(u, 0.43, 0.075) +
-      34 * gaussian(u, 0.62, 0.07) +
-      28 * gaussian(u, 0.84, 0.08));
+    midWaveEnvelope *
+      (34 * gaussian(u, 0.09, 0.055) +
+        42 * gaussian(u, 0.22, 0.06) +
+        46 * gaussian(u, 0.39, 0.062) +
+        38 * gaussian(u, 0.495, 0.058) +
+        44 * gaussian(u, 0.64, 0.065) +
+        36 * gaussian(u, 0.79, 0.06) +
+        30 * gaussian(u, 0.895, 0.062)) +
+    Math.sin(depthT * Math.PI * 1.1) *
+      9 *
+      Math.sin(u * 28 + depthT * 5.2);
 
-  const slopeEnvelope = Math.pow(1 - depthT, 1.18);
-  const y = HORIZON_Y - skylineHeight * slopeEnvelope - foothillWaves;
+  const lowerSlopeRoll =
+    Math.sin(Math.pow(depthT, 1.35) * Math.PI) *
+    (22 * gaussian(u, 0.28, 0.055) +
+      24 * gaussian(u, 0.58, 0.065) +
+      20 * gaussian(u, 0.74, 0.055));
+
+  const slopeEnvelope = Math.pow(1 - depthT, 1.15);
+  const y = HORIZON_Y - skylineHeight * slopeEnvelope - foothillWaves - lowerSlopeRoll;
   return Math.min(HORIZON_Y, Math.max(92, y));
 }
 
@@ -52,14 +65,19 @@ interface MountainBand {
 }
 
 function projectTerrainX(x: number, depthT: number): number {
-  return 720 + (x - 720) * (1 + depthT * 0.16);
+  const u = x / SCENE_WIDTH;
+  const curvedDrift = 14 * Math.sin(depthT * Math.PI) * Math.sin(u * 11 + depthT * 2.4);
+  return 720 + (x - 720) * (1 + depthT * 0.16) + curvedDrift;
 }
 
 function buildMountainBands(): MountainBand[] {
-  const zSteps = [0, 0.08, 0.17, 0.27, 0.38, 0.49, 0.61, 0.73, 0.85, 0.96];
-  const xStep = 24;
+  const zSteps = [
+    0, 0.05, 0.10, 0.16, 0.22, 0.28, 0.35, 0.42, 0.49,
+    0.56, 0.63, 0.70, 0.77, 0.84, 0.90, 0.95, 0.985,
+  ];
+  const xStep = 14;
   const xs: number[] = [];
-  for (let x = -120; x <= SCENE_WIDTH + 120; x += xStep) {
+  for (let x = -140; x <= SCENE_WIDTH + 140; x += xStep) {
     xs.push(x);
   }
 
@@ -72,12 +90,12 @@ function buildMountainBands(): MountainBand[] {
       (p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`
     );
     const ridgePath = ridgeCmds.join(" ");
-    const fillPath = `${ridgePath} L${SCENE_WIDTH + 260} ${HORIZON_Y} L-260 ${HORIZON_Y} Z`;
+    const fillPath = `${ridgePath} L${SCENE_WIDTH + 280} ${HORIZON_Y} L-280 ${HORIZON_Y} Z`;
 
     const ribPaths: string[] = [];
     if (idx < zSteps.length - 1) {
       const nextZ = zSteps[idx + 1];
-      for (let i = 0; i < xs.length; i++) {
+      for (let i = 0; i < xs.length; i += 2) {
         const baseX = xs[i];
         const x0 = pts[i].x;
         const y0 = pts[i].y;
