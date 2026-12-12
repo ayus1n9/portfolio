@@ -84,7 +84,6 @@ const MENU_COMMANDS = [
   { label: "ARSENAL", cmd: "ARSENAL" },
   { label: "MEDIA", cmd: "MEDIA" },
   { label: "CONTACT", cmd: "CONTACT" },
-  { label: "RESUME", cmd: "RESUME" },
   { label: "CLS", cmd: "CLS" },
 ];
 
@@ -94,6 +93,11 @@ const BOOT_SEQUENCE_LINES = [
   "Mounting virtual filesystem C:\\AYUSH [EXPERIENCE, PROJECTS, ARSENAL, MEDIA, CONTACT] ... OK",
   "Loading AYUSH-DOS Command Interpreter & Portfolio Modules ... READY",
 ];
+
+function createInitialWhoamiEntries(): DosEntryData[] {
+  const res = executeDosCommand("whoami", "ROOT", "whoami-init-0");
+  return res.entry ? [res.entry] : [];
+}
 
 type WindowState = "maximized" | "minimized" | "closed";
 
@@ -112,17 +116,7 @@ export default function Win95Desktop() {
   // Console state
   const [currentDir, setCurrentDir] = useState<DosDir>("ROOT");
   const [input, setInput] = useState("");
-  const [entries, setEntries] = useState<DosEntryData[]>([
-    {
-      id: "welcome-0",
-      promptPath: "C:\\AYUSH",
-      command: "welcome",
-      kind: "welcome",
-      tone: "standard",
-      plainText:
-        "AYUSH-DOS [Version 2026.1]\n(C) Copyright 2026 Ayush Singh.\nInvestigating threats • Building tools • Engineering security",
-    },
-  ]);
+  const [entries, setEntries] = useState<DosEntryData[]>(() => createInitialWhoamiEntries());
 
   // History & autocomplete state
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
@@ -413,8 +407,8 @@ export default function Win95Desktop() {
 
   const handleToggleFullscreen = async () => {
     try {
-      if (!document.fullscreenElement && overlayRef.current?.requestFullscreen) {
-        await overlayRef.current.requestFullscreen();
+      if (!document.fullscreenElement && document.documentElement?.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
       } else if (document.fullscreenElement && document.exitFullscreen) {
         await document.exitFullscreen();
       }
@@ -425,17 +419,7 @@ export default function Win95Desktop() {
 
   const handleReopenTerminal = () => {
     if (entries.length === 0) {
-      setEntries([
-        {
-          id: `welcome-${Date.now()}`,
-          promptPath: "C:\\AYUSH",
-          command: "welcome",
-          kind: "welcome",
-          tone: "standard",
-          plainText:
-            "AYUSH-DOS [Version 2026.1]\n(C) Copyright 2026 Ayush Singh.\nInvestigating threats • Building tools • Engineering security",
-        },
-      ]);
+      setEntries(createInitialWhoamiEntries());
     }
     setWindowState("maximized");
     setTimeout(() => inputRef.current?.focus(), 30);

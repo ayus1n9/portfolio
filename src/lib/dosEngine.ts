@@ -32,8 +32,7 @@ export interface DosEntryData {
     | "project-run"
     | "arsenal"
     | "media"
-    | "contact"
-    | "resume";
+    | "contact";
   tone?: "standard" | "success" | "alert";
   textLines?: { text: string; tone?: DosLineTone }[];
   dirPath?: string;
@@ -170,14 +169,6 @@ export const DIRECTORY_CONTENTS: Record<DosDir, DosDirEntry[]> = {
       dateDisplay: "10-12-26  04:50p",
       description: "Sample SOC Incident Report (INC-2026-001)",
       runCommand: "TYPE INCIDENT.MD",
-    },
-    {
-      name: "RESUME.PDF",
-      kind: "PDF",
-      sizeDisplay: "172,032",
-      dateDisplay: "10-12-26  05:38p",
-      description: "Ayush Singh Official Curriculum Vitae (PDF)",
-      runCommand: "RESUME",
     },
   ],
   EXPERIENCE: [
@@ -484,7 +475,6 @@ const ALL_COMMANDS = [
   "ARSENAL",
   "MEDIA",
   "CONTACT",
-  "RESUME",
   "WHOAMI",
   "NETTRACE",
   "NETTRACE.EXE",
@@ -577,6 +567,8 @@ function buildWhoamiLines(): { text: string; tone?: DosLineTone }[] {
     { text: `  Focus Areas:    Red Teaming, Network Forensics, SOC Enrichment Automation, AI Security & Red Teaming, API Security, Cloud Security, DevSecOps`, tone: "default" },
     { text: `  Location:       ${PORTFOLIO_DATA.personal.location}`, tone: "default" },
     { text: `  Metrics:        ${statsStr}`, tone: "amber" },
+    { text: "", tone: "default" },
+    { text: "[TIP] Click the Fullscreen button on the toolbar above (or press F11) for the best experience. Press ESC anytime to exit fullscreen.", tone: "cyan" },
   ];
 }
 
@@ -653,7 +645,6 @@ export function executeDosCommand(
       { text: "  ARSENAL           24 offensive/defensive skills & 5 CTF platforms", tone: "green" },
       { text: "  MEDIA             Live 24h cyber threat dispatch news wire", tone: "green" },
       { text: "  CONTACT           Direct GitHub, Email & LinkedIn links", tone: "green" },
-      { text: "  RESUME            Opens official curriculum vitae (/resume.pdf)", tone: "green" },
       { text: "", tone: "default" },
       { text: "SECURITY TOOL SIMULATIONS & LEGACY COMMANDS:", tone: "amber" },
       { text: "  whoami            Operator identity & focus areas", tone: "default" },
@@ -841,7 +832,6 @@ export function executeDosCommand(
           { label: "GitHub Profile", url: PORTFOLIO_DATA.personal.github, external: true },
           { label: "LinkedIn Profile", url: PORTFOLIO_DATA.personal.linkedin, external: true },
           { label: `Email (${PORTFOLIO_DATA.personal.email})`, url: `mailto:${PORTFOLIO_DATA.personal.email}`, external: false },
-          { label: "Official Resume (PDF)", url: PORTFOLIO_DATA.personal.resumeUrl, external: true },
         ],
         plainText: lines.map((l) => l.text).join("\n"),
       },
@@ -924,10 +914,6 @@ export function executeDosCommand(
 
     if (argLower === "about.txt" || argLower === "readme.txt") {
       return executeDosCommand(argLower === "about.txt" ? "ABOUT" : "HELP", currentDir, entryId, liveMedia);
-    }
-
-    if (argLower === "resume.pdf") {
-      return executeDosCommand("RESUME", currentDir, entryId, liveMedia);
     }
 
     if (argLower === "channels.txt" || argLower === "dispatch.txt") {
@@ -1132,27 +1118,6 @@ export function executeDosCommand(
         command: trimmed,
         kind: "contact",
         tone: "success",
-        plainText,
-      },
-    };
-  }
-
-  // RESUME
-  if (cmdLower === "resume" || cmdLower === "resume.pdf") {
-    const plainText = `Opening Official Resume: ${PORTFOLIO_DATA.personal.resumeUrl} (168 KB PDF)`;
-    return {
-      action: "append",
-      openUrl: PORTFOLIO_DATA.personal.resumeUrl,
-      tone: "success",
-      entry: {
-        id: entryId,
-        promptPath,
-        command: trimmed,
-        kind: "resume",
-        tone: "success",
-        links: [
-          { label: "Open / Download RESUME.PDF", url: PORTFOLIO_DATA.personal.resumeUrl, external: true },
-        ],
         plainText,
       },
     };
