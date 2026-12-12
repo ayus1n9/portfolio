@@ -93,10 +93,10 @@ const BOOT_SEQUENCE_LINES = [
   "Loading AYUSH-DOS Command Interpreter & Portfolio Modules ... READY",
 ];
 
-type WindowState = "normal" | "maximized" | "minimized" | "closed";
+type WindowState = "normal" | "maximized" | "closed";
 
 export default function Win95Desktop() {
-  const [windowState, setWindowState] = useState<WindowState>("normal");
+  const [windowState, setWindowState] = useState<WindowState>("maximized");
 
   // Boot & reduced motion
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -259,8 +259,8 @@ export default function Win95Desktop() {
       if (bootStage === "booting") {
         setBootStage("ready");
       }
-      if (windowState === "minimized" || windowState === "closed") {
-        setWindowState("normal");
+      if (windowState === "closed") {
+        setWindowState("maximized");
       }
 
       const trimmed = rawCmd.trim();
@@ -414,7 +414,7 @@ export default function Win95Desktop() {
         },
       ]);
     }
-    setWindowState("normal");
+    setWindowState("maximized");
     setTimeout(() => inputRef.current?.focus(), 30);
   };
 
@@ -477,12 +477,13 @@ export default function Win95Desktop() {
               <div className="flex items-center gap-0.5 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setWindowState("minimized")}
-                  title="Minimize"
-                  aria-label="Minimize AYUSH-DOS Prompt"
-                  className="win95-btn w-[18px] h-[16px] flex items-center justify-center text-black font-bold text-[11px] leading-none cursor-pointer"
+                  disabled
+                  aria-disabled="true"
+                  title="Minimize (disabled)"
+                  aria-label="Minimize AYUSH-DOS Prompt (disabled)"
+                  className="win95-btn w-[18px] h-[16px] flex items-center justify-center leading-none opacity-80 pointer-events-none select-none"
                 >
-                  <span className="translate-y-[2px] block w-[8px] h-[2px] bg-black" />
+                  <span className="translate-y-[2px] block w-[8px] h-[2px] bg-[#808080] shadow-[1px_1px_0px_#ffffff]" />
                 </button>
                 <button
                   type="button"
