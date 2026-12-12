@@ -763,12 +763,10 @@ export default function Win95Desktop() {
 
             <div className="flex-1 py-1 text-[12px] text-black font-win95">
               {/* Programs & Games */}
-              <div
-                className="relative"
-                onMouseEnter={() => setGamesSubmenuOpen(true)}
-              >
+              <div>
                 <button
                   type="button"
+                  onMouseEnter={() => setGamesSubmenuOpen(true)}
                   onClick={() => setGamesSubmenuOpen((v) => !v)}
                   aria-expanded={gamesSubmenuOpen}
                   className={`w-full text-left px-2.5 py-1.5 flex items-center justify-between gap-2 cursor-pointer ${
@@ -783,29 +781,6 @@ export default function Win95Desktop() {
                   </span>
                   <span className="text-[10px]">▸</span>
                 </button>
-
-                {/* Inline Accordion on Small Mobile */}
-                {gamesSubmenuOpen && (
-                  <div className="sm:hidden bg-[#DFDFDF] border-y border-[#808080] pl-4 py-0.5">
-                    {PIXEL_GAMES_META.map((game) => (
-                      <button
-                        key={game.id}
-                        type="button"
-                        onClick={() => {
-                          setActiveGame(game.id);
-                          setStartMenuOpen(false);
-                          setGamesSubmenuOpen(false);
-                        }}
-                        className="w-full text-left px-2 py-1 hover:bg-[#000080] hover:text-white flex items-center gap-2 text-[11px] cursor-pointer"
-                      >
-                        <span className="inline-flex items-center justify-center w-[14px] h-[14px] bg-black text-[#55FF55] font-dos text-[11px] font-bold">
-                          {game.iconLabel}
-                        </span>
-                        <span>{game.title}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
 
               <button
@@ -852,9 +827,9 @@ export default function Win95Desktop() {
             </div>
           </div>
 
-          {/* Desktop Cascading Games Submenu */}
+          {/* Cascading Games Submenu (no vertical layout shift on hover/tap) */}
           {gamesSubmenuOpen && (
-            <div className="hidden sm:block win95-outset bg-[#C0C0C0] w-[180px] py-1 text-[12px] text-black font-win95 mb-[120px] -ml-[2px]">
+            <div className="win95-outset bg-[#C0C0C0] w-[160px] sm:w-[180px] py-1 text-[12px] text-black font-win95 mb-[120px] -ml-[26px] sm:-ml-[2px]">
               {PIXEL_GAMES_META.map((game) => (
                 <button
                   key={game.id}
