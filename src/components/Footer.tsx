@@ -383,7 +383,7 @@ export default function Footer() {
           {/* Top Row matching Image 2: ayush singh (left) + live IP / DNS / ISP (right) */}
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6 pb-8 border-b border-white/10 text-center md:text-left">
             <div className="flex items-center gap-3">
-              <div className="font-bold text-white tracking-widest text-sm">
+              <div className="font-patr-display text-white tracking-[0.14em] text-sm sm:text-base lowercase drop-shadow-[0_0_12px_rgba(255,255,255,0.24)]">
                 <DecryptText text="ayush singh" />
               </div>
             </div>

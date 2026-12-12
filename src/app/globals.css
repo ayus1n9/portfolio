@@ -96,6 +96,10 @@ select:focus-visible {
 }
 
 /* PATR Cyberpunk UI Utilities */
+.font-patr-display {
+  font-family: "Michroma", "Chakra Petch", sans-serif;
+}
+
 .patr-cosmic-bg {
   background: linear-gradient(
     180deg,

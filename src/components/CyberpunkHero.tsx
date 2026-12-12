@@ -114,39 +114,9 @@ export default function CyberpunkHero({ onOpenDos }: CyberpunkHeroProps) {
     let frame = 0;
     let nextSpawnFrame = 90 + Math.floor(Math.random() * 120);
 
-    const drawGalaxy = (
-      gx: number,
-      gy: number,
-      rx: number,
-      ry: number,
-      angleRad: number,
-      baseOpacity: number
-    ) => {
-      ctx.save();
-      ctx.translate(gx, gy);
-      ctx.rotate(angleRad);
-      ctx.scale(1, ry / rx);
-      const g = ctx.createRadialGradient(0, 0, 1, 0, 0, rx);
-      g.addColorStop(0, `rgba(255, 255, 255, ${baseOpacity})`);
-      g.addColorStop(0.24, `rgba(191, 219, 254, ${baseOpacity * 0.65})`);
-      g.addColorStop(0.58, `rgba(56, 189, 248, ${baseOpacity * 0.22})`);
-      g.addColorStop(1, "rgba(15, 23, 42, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, 0, rx, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    };
-
     const draw = () => {
       frame++;
       ctx.clearRect(0, 0, width, height);
-
-      // Soft tilted distant galaxies pulsing gently in deep cosmos
-      const gPulse = prefersReduced ? 1 : 0.88 + Math.sin(frame * 0.018) * 0.12;
-      drawGalaxy(width * 0.18, height * 0.22, 48, 12, -0.42, 0.72 * gPulse);
-      drawGalaxy(width * 0.86, height * 0.18, 62, 15, -0.52, 0.78 * gPulse);
-      drawGalaxy(width * 0.56, height * 0.74, 38, 9, -0.34, 0.52 * gPulse);
 
       // Draw twinkling stars
       for (const s of stars) {
@@ -278,8 +248,8 @@ export default function CyberpunkHero({ onOpenDos }: CyberpunkHeroProps) {
           className="hidden sm:block absolute top-14 left-12 w-20 h-20 rounded-full bg-[radial-gradient(circle_at_35%_35%,#1a3578_0%,#05092e_75%)] opacity-55 pointer-events-none"
         />
 
-        {/* Centerpiece Cosmic Hero Copy & Sci-Fi Silhouettes (Clean without top nav links) */}
-        <div className="relative z-10 px-4 sm:px-10 pt-14 pb-20 sm:pt-20 sm:pb-24 flex flex-col md:flex-row items-center justify-between gap-8">
+        {/* Centerpiece Cosmic Hero Copy & Sci-Fi Silhouettes (Clean without pyramid spire or top nav) */}
+        <div className="relative z-10 px-4 sm:px-10 pt-14 pb-20 sm:pt-20 sm:pb-24 flex flex-col md:flex-row items-center justify-center gap-8 md:gap-14 lg:gap-20">
           {/* Left Sci-Fi Hovercraft & Tower SVG Illustration */}
           <div className="hidden md:flex items-end justify-center w-[280px] lg:w-[320px] shrink-0 select-none pointer-events-none" aria-hidden="true">
             <svg viewBox="0 0 300 210" className="w-full h-auto drop-shadow-[0_0_24px_rgba(0,212,255,0.28)]" fill="none">
@@ -313,7 +283,7 @@ export default function CyberpunkHero({ onOpenDos }: CyberpunkHeroProps) {
               // CYBER SECURITY RESEARCHER &amp; TOOLMAKER
             </div>
 
-            <h1 className="font-patr font-bold text-4xl sm:text-5xl md:text-6xl tracking-[0.16em] text-white uppercase drop-shadow-[0_0_24px_rgba(0,212,255,0.28)]">
+            <h1 className="font-patr-display font-normal text-3xl sm:text-4xl md:text-5xl tracking-[0.14em] leading-tight text-white uppercase drop-shadow-[0_0_24px_rgba(255,255,255,0.28)]">
               AYUSH SINGH
             </h1>
 
@@ -339,17 +309,6 @@ export default function CyberpunkHero({ onOpenDos }: CyberpunkHeroProps) {
                 LAUNCH TERMINAL &gt;
               </button>
             </div>
-          </div>
-
-          {/* Right Crystalline Sci-Fi Spire SVG */}
-          <div className="hidden lg:flex items-end justify-end w-[110px] shrink-0 select-none pointer-events-none" aria-hidden="true">
-            <svg viewBox="0 0 120 220" className="w-full h-auto" fill="none">
-              <polygon points="75,12 96,210 38,210 62,48" fill="#132674" stroke="#2a3bff" strokeWidth="1.2" />
-              <polygon points="75,12 96,210 74,210" fill="#233fc7" opacity="0.6" />
-              <rect x="64" y="102" width="12" height="3" fill="#00d4ff" className="animate-pulse" />
-              <rect x="61" y="128" width="8" height="2" fill="#00d4ff" />
-              <rect x="67" y="152" width="10" height="3" fill="#00d4ff" />
-            </svg>
           </div>
         </div>
 
