@@ -204,18 +204,21 @@ export default function Win95Desktop() {
     return () => timers.forEach(clearTimeout);
   }, [bootStage, reducedMotion]);
 
-  // Allow keypress to skip boot screen immediately
+  // Allow keypress to skip boot screen immediately, or Escape to close Start menu
   useEffect(() => {
-    if (bootStage !== "booting") return;
-    const skipOnKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
+    const handleGlobalKey = (e: globalThis.KeyboardEvent) => {
+      if (bootStage === "booting" && (e.key === "Enter" || e.key === " " || e.key === "Escape")) {
         e.preventDefault();
         setBootStage("ready");
+        return;
+      }
+      if (e.key === "Escape" && startMenuOpen) {
+        setStartMenuOpen(false);
       }
     };
-    window.addEventListener("keydown", skipOnKey);
-    return () => window.removeEventListener("keydown", skipOnKey);
-  }, [bootStage]);
+    window.addEventListener("keydown", handleGlobalKey);
+    return () => window.removeEventListener("keydown", handleGlobalKey);
+  }, [bootStage, startMenuOpen]);
 
   // Live taskbar clock (local HH:MM)
   useEffect(() => {
@@ -531,21 +534,21 @@ export default function Win95Desktop() {
   return (
     <div
       ref={desktopRef}
-      className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#008080] flex flex-col justify-between select-none relative font-win95"
+      className="h-[100dvh] w-full max-w-full overflow-hidden bg-[#008080] flex flex-col justify-between select-none relative font-win95"
       onClick={() => {
         if (startMenuOpen) setStartMenuOpen(false);
       }}
     >
       {/* Main Desktop Area */}
-      <div className="flex-1 relative flex items-start sm:items-center justify-center p-0 sm:p-4 md:p-6 min-h-0">
+      <div className="flex-1 relative flex items-start sm:items-center justify-center p-0 sm:p-4 md:p-6 min-h-0 overflow-hidden">
         {/* Desktop Icons Grid (Left rail on desktop; full grid when window minimized/closed) */}
         <nav
           aria-label="Desktop shortcuts"
           className={`${
             isWindowVisible
-              ? "hidden lg:flex lg:flex-col lg:flex-wrap lg:max-h-[calc(100dvh-70px)] lg:absolute lg:top-4 lg:left-4 lg:z-10"
-              : "flex flex-wrap sm:flex-col sm:flex-wrap sm:max-h-[calc(100dvh-70px)] p-4 z-10 w-full sm:w-auto"
-          } gap-3 content-start`}
+              ? "hidden lg:flex lg:flex-col lg:flex-wrap lg:max-h-[calc(100dvh-56px)] lg:absolute lg:top-3 lg:left-3 lg:z-10"
+              : "flex flex-wrap sm:flex-col sm:flex-wrap sm:max-h-[calc(100dvh-56px)] p-4 z-10 w-full sm:w-auto overflow-y-auto"
+          } gap-2 content-start`}
         >
           {desktopShortcuts.map((item) => {
             const commonClass =

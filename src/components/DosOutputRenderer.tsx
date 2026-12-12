@@ -98,16 +98,16 @@ export default function DosOutputRenderer({
           </p>
 
           {/* Animated ASCII Sculpture from Image 2 in original colours */}
-          <div className="my-2 flex flex-col sm:flex-row items-center sm:items-end gap-4 border border-[#333333] bg-[#000000] p-3 w-full">
+          <div className="my-1.5 sm:my-2 flex flex-col sm:flex-row items-center sm:items-end gap-3 sm:gap-4 border border-[#333333] bg-[#000000] p-2.5 sm:p-3 w-full">
             <div className="shrink-0 flex items-center justify-center bg-[#000000]">
               <img
                 src="/ascii-fate.gif"
                 alt="Cyber ASCII Sculpture"
-                className="w-40 h-40 sm:w-48 sm:h-48 object-contain select-none"
+                className="w-32 h-32 sm:w-44 sm:h-44 object-contain select-none"
                 draggable={false}
               />
             </div>
-            <div className="space-y-2 text-[0.92em] min-w-0 flex-1">
+            <div className="space-y-1.5 sm:space-y-2 text-[0.92em] min-w-0 flex-1">
               <div className="text-white font-bold">
                 OPERATOR: {PORTFOLIO_DATA.personal.name} (@{PORTFOLIO_DATA.personal.handle})
               </div>
@@ -120,7 +120,7 @@ export default function DosOutputRenderer({
                   [Reduced motion preference active]
                 </div>
               )}
-              <div className="pt-1 flex flex-wrap gap-1.5">
+              <div className="pt-1 hidden sm:flex flex-wrap gap-1.5">
                 {["HELP", "DIR", "ABOUT", "EXPERIENCE", "PROJECTS", "ARSENAL", "MEDIA", "CONTACT", "RESUME"].map((cmd) => (
                   <button
                     key={cmd}
