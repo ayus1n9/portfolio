@@ -476,7 +476,7 @@ export default function DosOutputRenderer({
                 href={`mailto:${PORTFOLIO_DATA.personal.email}`}
                 className="px-3 py-1.5 bg-[#1a1a1a] border border-[#FF5555] text-[#FF5555] hover:bg-[#FF5555] hover:text-black font-bold underline"
               >
-                EMAIL ({PORTFOLIO_DATA.personal.email})
+                EMAIL
               </a>
               <a
                 href={PORTFOLIO_DATA.personal.linkedin}

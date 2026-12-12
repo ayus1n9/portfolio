@@ -300,7 +300,7 @@ export const DIRECTORY_CONTENTS: Record<DosDir, DosDirEntry[]> = {
       kind: "URL",
       sizeDisplay: "128",
       dateDisplay: "10-12-26  04:00p",
-      description: PORTFOLIO_DATA.personal.email,
+      description: "Send email directly",
       href: `mailto:${PORTFOLIO_DATA.personal.email}`,
       external: false,
     },
@@ -795,7 +795,7 @@ export function executeDosCommand(
         links: [
           { label: "GitHub Profile", url: PORTFOLIO_DATA.personal.github, external: true },
           { label: "LinkedIn Profile", url: PORTFOLIO_DATA.personal.linkedin, external: true },
-          { label: `Email (${PORTFOLIO_DATA.personal.email})`, url: `mailto:${PORTFOLIO_DATA.personal.email}`, external: false },
+          { label: "Email", url: `mailto:${PORTFOLIO_DATA.personal.email}`, external: false },
         ],
         plainText: lines.map((l) => l.text).join("\n"),
       },
@@ -1044,7 +1044,7 @@ export function executeDosCommand(
     const plainText = [
       "INITIATE CONTACT & TRANSMISSION CHANNELS:",
       `  GitHub:   ${PORTFOLIO_DATA.personal.github}`,
-      `  Email:    ${PORTFOLIO_DATA.personal.email}`,
+      `  Email:    Send mail via default client`,
       `  LinkedIn: ${PORTFOLIO_DATA.personal.linkedin}`,
       "  Status:   Open for Cybersecurity Internships, Red Team & SOC Analyst Roles",
     ].join("\n");
