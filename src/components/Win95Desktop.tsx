@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef, KeyboardEvent, useCallback } from "react";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import { getDailyMediaNews, MediaCard } from "@/data/mediaNewsData";
 import {
   DosDir,
@@ -18,13 +17,10 @@ import {
   isSoundEnabled,
 } from "@/utils/audio";
 import DosOutputRenderer, { ConsoleTheme } from "./DosOutputRenderer";
-import Win95VisitorBar from "./Win95VisitorBar";
+import Contact from "./Contact";
+import Footer from "./Footer";
 import {
   DosPromptLogoIcon,
-  DesktopTerminalIcon,
-  FolderPixelIcon,
-  FileDocPixelIcon,
-  NetworkLinkPixelIcon,
   CopyToolbarIcon,
   FullscreenToolbarIcon,
   CrtToolbarIcon,
@@ -90,12 +86,6 @@ const MENU_COMMANDS = [
   { label: "CLS", cmd: "CLS" },
 ];
 
-const VERSES = [
-  "der anfang ist das ende. und das ende ist der anfang.",
-  "अंतः अस्ति प्रारंभः",
-  "the end is the beginning. and the beginning is the end.",
-];
-
 const BOOT_SEQUENCE_LINES = [
   "AYUSH-BIOS v2026.1 // Security Workstation Initialization",
   "Memory Test: 65536K OK",
@@ -107,7 +97,6 @@ type WindowState = "normal" | "maximized" | "minimized" | "closed";
 
 export default function Win95Desktop() {
   const [windowState, setWindowState] = useState<WindowState>("normal");
-  const [startMenuOpen, setStartMenuOpen] = useState(false);
 
   // Boot & reduced motion
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -125,7 +114,7 @@ export default function Win95Desktop() {
       kind: "welcome",
       tone: "standard",
       plainText:
-        "AYUSH-DOS [Version 2026.1]\n(C) Copyright 2026 Ayush Singh. All rights reserved.\nInvestigating threats • Building tools • Engineering security",
+        "AYUSH-DOS [Version 2026.1]\n(C) Copyright 2026 Ayush Singh.\nInvestigating threats • Building tools • Engineering security",
     },
   ]);
 
@@ -152,17 +141,26 @@ export default function Win95Desktop() {
   });
   const [isSyncingMedia, setIsSyncingMedia] = useState(false);
 
-  // Footer motto & taskbar clock
-  const [verseIndex, setVerseIndex] = useState(0);
-  const [mottoHovered, setMottoHovered] = useState(false);
-  const [clockText, setClockText] = useState<string>("");
-
-  const desktopRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const consoleRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const hasScrolledBootRef = useRef(false);
 
   const activeTheme = CONSOLE_THEMES[themeIndex];
+  const isWindowVisible = windowState === "normal" || windowState === "maximized";
+
+  // Lock background page scroll while MS-DOS window is open
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (isWindowVisible) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isWindowVisible]);
 
   // Detect prefers-reduced-motion
   useEffect(() => {
@@ -204,34 +202,18 @@ export default function Win95Desktop() {
     return () => timers.forEach(clearTimeout);
   }, [bootStage, reducedMotion]);
 
-  // Allow keypress to skip boot screen immediately, or Escape to close Start menu
+  // Allow keypress to skip boot screen immediately
   useEffect(() => {
+    if (bootStage !== "booting") return;
     const handleGlobalKey = (e: globalThis.KeyboardEvent) => {
-      if (bootStage === "booting" && (e.key === "Enter" || e.key === " " || e.key === "Escape")) {
+      if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
         e.preventDefault();
         setBootStage("ready");
-        return;
-      }
-      if (e.key === "Escape" && startMenuOpen) {
-        setStartMenuOpen(false);
       }
     };
     window.addEventListener("keydown", handleGlobalKey);
     return () => window.removeEventListener("keydown", handleGlobalKey);
-  }, [bootStage, startMenuOpen]);
-
-  // Live taskbar clock (local HH:MM)
-  useEffect(() => {
-    const updateClock = () => {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      setClockText(`${hh}:${mm}`);
-    };
-    updateClock();
-    const id = setInterval(updateClock, 30000);
-    return () => clearInterval(id);
-  }, []);
+  }, [bootStage]);
 
   // Track Fullscreen API state
   useEffect(() => {
@@ -241,30 +223,6 @@ export default function Win95Desktop() {
     document.addEventListener("fullscreenchange", onFsChange);
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
-
-  // Sync motto rotation on hover/focus (preserved from Image 2 / Footer.tsx)
-  useEffect(() => {
-    if (!mottoHovered || reducedMotion) {
-      setVerseIndex(0);
-      return;
-    }
-    let mounted = true;
-    let timerId: NodeJS.Timeout;
-    const durations = [350, 1800, 2200];
-
-    const cycle = (idx: number) => {
-      if (!mounted) return;
-      const next = (idx + 1) % VERSES.length;
-      setVerseIndex(next);
-      timerId = setTimeout(() => cycle(next), next === 0 ? 1800 : durations[next]);
-    };
-
-    timerId = setTimeout(() => cycle(0), durations[0]);
-    return () => {
-      mounted = false;
-      clearTimeout(timerId);
-    };
-  }, [mottoHovered, reducedMotion]);
 
   // Keep console scrolled to bottom on new output
   useEffect(() => {
@@ -304,11 +262,9 @@ export default function Win95Desktop() {
       if (windowState === "minimized" || windowState === "closed") {
         setWindowState("normal");
       }
-      setStartMenuOpen(false);
 
       const trimmed = rawCmd.trim();
       if (!trimmed) {
-        // Pressing enter on blank line prints a blank prompt echo like real DOS
         setEntries((prev) => [
           ...prev,
           {
@@ -431,8 +387,8 @@ export default function Win95Desktop() {
 
   const handleToggleFullscreen = async () => {
     try {
-      if (!document.fullscreenElement && desktopRef.current?.requestFullscreen) {
-        await desktopRef.current.requestFullscreen();
+      if (!document.fullscreenElement && overlayRef.current?.requestFullscreen) {
+        await overlayRef.current.requestFullscreen();
         setWindowState("maximized");
       } else if (document.fullscreenElement && document.exitFullscreen) {
         await document.exitFullscreen();
@@ -454,12 +410,11 @@ export default function Win95Desktop() {
           kind: "welcome",
           tone: "standard",
           plainText:
-            "AYUSH-DOS [Version 2026.1]\n(C) Copyright 2026 Ayush Singh. All rights reserved.\nInvestigating threats • Building tools • Engineering security",
+            "AYUSH-DOS [Version 2026.1]\n(C) Copyright 2026 Ayush Singh.\nInvestigating threats • Building tools • Engineering security",
         },
       ]);
     }
     setWindowState("normal");
-    setStartMenuOpen(false);
     setTimeout(() => inputRef.current?.focus(), 30);
   };
 
@@ -468,131 +423,41 @@ export default function Win95Desktop() {
       ? undefined
       : { fontSize: fontSizeOption, lineHeight: "1.45" };
 
-  const desktopShortcuts = [
-    {
-      id: "icon-dos",
-      label: "AYUSH-DOS",
-      icon: <DesktopTerminalIcon />,
-      onClick: handleReopenTerminal,
-    },
-    {
-      id: "icon-exp",
-      label: "EXPERIENCE",
-      icon: <FolderPixelIcon />,
-      onClick: () => runCommand("EXPERIENCE", true),
-    },
-    {
-      id: "icon-proj",
-      label: "PROJECTS",
-      icon: <FolderPixelIcon />,
-      onClick: () => runCommand("PROJECTS", true),
-    },
-    {
-      id: "icon-arsenal",
-      label: "ARSENAL",
-      icon: <FolderPixelIcon />,
-      onClick: () => runCommand("ARSENAL", true),
-    },
-    {
-      id: "icon-media",
-      label: "MEDIA",
-      icon: <FolderPixelIcon />,
-      onClick: () => runCommand("MEDIA", true),
-    },
-    {
-      id: "icon-resume",
-      label: "RESUME.PDF",
-      icon: <FileDocPixelIcon badge="PDF" />,
-      href: PORTFOLIO_DATA.personal.resumeUrl,
-      external: true,
-    },
-    {
-      id: "icon-github",
-      label: "GitHub",
-      icon: <NetworkLinkPixelIcon accent="#111111" />,
-      href: PORTFOLIO_DATA.personal.github,
-      external: true,
-    },
-    {
-      id: "icon-linkedin",
-      label: "LinkedIn",
-      icon: <NetworkLinkPixelIcon accent="#0A66C2" />,
-      href: PORTFOLIO_DATA.personal.linkedin,
-      external: true,
-    },
-    {
-      id: "icon-email",
-      label: "Email",
-      icon: <NetworkLinkPixelIcon accent="#990000" />,
-      href: `mailto:${PORTFOLIO_DATA.personal.email}`,
-      external: false,
-    },
-  ];
-
-  const isWindowVisible = windowState === "normal" || windowState === "maximized";
-
   return (
-    <div
-      ref={desktopRef}
-      className="h-[100dvh] w-full max-w-full overflow-hidden bg-[#008080] flex flex-col justify-between select-none relative font-win95"
-      onClick={() => {
-        if (startMenuOpen) setStartMenuOpen(false);
-      }}
-    >
-      {/* Main Desktop Area */}
-      <div className="flex-1 relative flex items-start sm:items-center justify-center p-0 sm:p-4 md:p-6 min-h-0 overflow-hidden">
-        {/* Desktop Icons Grid (Left rail on desktop; full grid when window minimized/closed) */}
-        <nav
-          aria-label="Desktop shortcuts"
-          className={`${
-            isWindowVisible
-              ? "hidden lg:flex lg:flex-col lg:flex-wrap lg:max-h-[calc(100dvh-56px)] lg:absolute lg:top-3 lg:left-3 lg:z-10"
-              : "flex flex-wrap sm:flex-col sm:flex-wrap sm:max-h-[calc(100dvh-56px)] p-4 z-10 w-full sm:w-auto overflow-y-auto"
-          } gap-2 content-start`}
-        >
-          {desktopShortcuts.map((item) => {
-            const commonClass =
-              "w-[82px] p-1.5 flex flex-col items-center text-center gap-1 text-white hover:bg-[#000080]/70 focus:bg-[#000080] focus:outline-dotted focus:outline-1 focus:outline-white cursor-pointer";
-            if (item.href) {
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  target={item.external ? "_blank" : undefined}
-                  rel={item.external ? "noopener noreferrer" : undefined}
-                  className={commonClass}
-                >
-                  {item.icon}
-                  <span className="text-[11px] leading-tight bg-[#008080]/80 px-1 break-words drop-shadow-[1px_1px_0px_#000000]">
-                    {item.label}
-                  </span>
-                </a>
-              );
-            }
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={item.onClick}
-                className={commonClass}
-              >
-                {item.icon}
-                <span className="text-[11px] leading-tight bg-[#008080]/80 px-1 break-words drop-shadow-[1px_1px_0px_#000000]">
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-cyber-bg text-cyber-text relative">
+      {/* Background Portfolio Sections (Images 2 & 3: Contact & Footer) - visible behind MS-DOS and full screen when closed */}
+      <div aria-hidden={isWindowVisible} className="w-full max-w-full overflow-x-hidden">
+        <Contact />
+        <Footer />
+      </div>
 
-        {/* Main AYUSH-DOS Prompt Window */}
-        {isWindowVisible && (
+      {/* Reopen MS-DOS Button when Closed or Minimized */}
+      {!isWindowVisible && (
+        <button
+          type="button"
+          onClick={handleReopenTerminal}
+          className="fixed top-3 left-3 z-40 win95-btn px-2.5 py-1 flex items-center gap-1.5 font-win95 text-[11px] font-bold text-black cursor-pointer"
+          aria-label="Open AYUSH-DOS Prompt"
+        >
+          <DosPromptLogoIcon size={14} />
+          <span>AYUSH-DOS Prompt</span>
+        </button>
+      )}
+
+      {/* Floating MS-DOS Prompt Overlay (no desktop icons behind it) */}
+      {isWindowVisible && (
+        <div
+          ref={overlayRef}
+          className={`fixed inset-0 z-30 flex items-center justify-center bg-black/55 ${
+            windowState === "maximized" ? "p-0" : "p-0 sm:p-6"
+          }`}
+        >
           <section
             aria-label="AYUSH-DOS Prompt Window"
-            className={`win95-outset bg-[#C0C0C0] flex flex-col z-20 ${
+            className={`win95-outset bg-[#C0C0C0] flex flex-col font-win95 p-0.5 ${
               windowState === "maximized"
-                ? "fixed inset-0 bottom-[32px] w-full h-[calc(100dvh-32px)]"
-                : "w-full h-[calc(100dvh-32px)] sm:h-[calc(100dvh-76px)] sm:max-h-[820px] sm:w-[calc(100%-24px)] lg:ml-[104px] lg:w-[calc(100%-128px)] max-w-[1040px]"
+                ? "w-full h-[100dvh]"
+                : "w-full h-[100dvh] sm:w-[calc(100%-32px)] sm:max-w-[980px] sm:h-[84dvh] sm:max-h-[760px]"
             }`}
           >
             {/* 1. Win95 Navy Title Bar */}
@@ -615,7 +480,7 @@ export default function Win95Desktop() {
                   onClick={() => setWindowState("minimized")}
                   title="Minimize"
                   aria-label="Minimize AYUSH-DOS Prompt"
-                  className="win95-btn w-[18px] h-[16px] flex items-center justify-center text-black font-bold text-[11px] leading-none"
+                  className="win95-btn w-[18px] h-[16px] flex items-center justify-center text-black font-bold text-[11px] leading-none cursor-pointer"
                 >
                   <span className="translate-y-[2px] block w-[8px] h-[2px] bg-black" />
                 </button>
@@ -626,7 +491,7 @@ export default function Win95Desktop() {
                   }
                   title={windowState === "maximized" ? "Restore" : "Maximize"}
                   aria-label={windowState === "maximized" ? "Restore window" : "Maximize window"}
-                  className="win95-btn w-[18px] h-[16px] flex items-center justify-center text-black font-bold text-[10px] leading-none"
+                  className="win95-btn w-[18px] h-[16px] flex items-center justify-center text-black font-bold text-[10px] leading-none cursor-pointer"
                 >
                   {windowState === "maximized" ? "❐" : "□"}
                 </button>
@@ -635,7 +500,7 @@ export default function Win95Desktop() {
                   onClick={() => setWindowState("closed")}
                   title="Close"
                   aria-label="Close AYUSH-DOS Prompt"
-                  className="win95-btn w-[18px] h-[16px] flex items-center justify-center text-black font-bold text-[11px] leading-none ml-0.5"
+                  className="win95-btn w-[18px] h-[16px] flex items-center justify-center text-black font-bold text-[11px] leading-none ml-0.5 cursor-pointer"
                 >
                   ×
                 </button>
@@ -646,7 +511,7 @@ export default function Win95Desktop() {
             <div
               role="toolbar"
               aria-label="Console toolbar"
-              className="bg-[#C0C0C0] px-1.5 py-1 border-b border-[#808080] flex flex-wrap items-center gap-1.5 shrink-0"
+              className="bg-[#C0C0C0] px-1.5 py-1 border-b border-[#808080] flex flex-wrap items-center gap-1.5 shrink-0 select-none"
             >
               {/* Font Size Dropdown ("Auto") */}
               <div className="flex items-center gap-1">
@@ -745,7 +610,7 @@ export default function Win95Desktop() {
             {/* 3. No-Typing Clickable Menu Row */}
             <nav
               aria-label="Portfolio command buttons"
-              className="bg-[#C0C0C0] px-1.5 py-1 border-b border-[#808080] flex flex-wrap items-center gap-1 shrink-0"
+              className="bg-[#C0C0C0] px-1.5 py-1 border-b border-[#808080] flex flex-wrap items-center gap-1 shrink-0 select-none"
             >
               {MENU_COMMANDS.map((item) => (
                 <button
@@ -759,12 +624,9 @@ export default function Win95Desktop() {
               ))}
             </nav>
 
-            {/* 4. Preserved Image 2 Header & Live Telemetry Bar (Restyled as Win95 Status Bar) */}
-            <Win95VisitorBar reducedMotion={reducedMotion} />
-
-            {/* 5. Black DOS Console Screen */}
-            <main
-              className="win95-sunken flex-1 min-h-0 m-1 relative overflow-hidden flex flex-col"
+            {/* 4. Pure Black DOS Console Screen */}
+            <div
+              className="win95-sunken flex-1 min-h-0 m-0.5 relative overflow-hidden flex flex-col"
               style={{ backgroundColor: activeTheme.bg, color: activeTheme.text }}
             >
               {/* Optional CRT Scanlines Overlay inside console */}
@@ -865,158 +727,10 @@ export default function Win95Desktop() {
                   </>
                 )}
               </div>
-            </main>
-
-            {/* 6. Win95 Bottom Status Bar (Preserves Image 2 Copyright + Motto) */}
-            <footer className="bg-[#C0C0C0] px-1.5 py-1 flex flex-col md:flex-row md:items-center justify-between gap-1 text-[11px] font-dos text-black border-t border-[#FFFFFF] shrink-0">
-              <div className="win95-sunken px-2 py-0.5 text-black truncate">
-                © 2026 Ayush Singh. All rights reserved.
-              </div>
-
-              <div className="win95-sunken px-2 py-0.5 text-[#000080] hidden lg:block">
-                {DOS_PROMPT_PATHS[currentDir]}&gt; | {activeTheme.label}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (consoleRef.current) consoleRef.current.scrollTop = 0;
-                }}
-                onMouseEnter={() => setMottoHovered(true)}
-                onMouseLeave={() => setMottoHovered(false)}
-                onFocus={() => setMottoHovered(true)}
-                onBlur={() => setMottoHovered(false)}
-                className="win95-sunken px-2 py-0.5 text-left md:text-right text-[#800000] hover:text-[#006400] cursor-pointer truncate max-w-full"
-                aria-label="Scroll console to top"
-              >
-                {VERSES[verseIndex]}
-              </button>
-            </footer>
+            </div>
           </section>
-        )}
-      </div>
-
-      {/* Start Menu Popup (when Start button clicked) */}
-      {startMenuOpen && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="win95-outset fixed bottom-[32px] left-1 bg-[#C0C0C0] w-[220px] z-40 flex"
-          role="menu"
-          aria-label="AYUSH-DOS Quick Menu"
-        >
-          <div className="w-[24px] bg-[#000080] text-[#C0C0C0] flex items-end justify-center pb-2 font-bold text-[11px] tracking-widest">
-            <span className="[writing-mode:vertical-rl] rotate-180">AYUSH-DOS</span>
-          </div>
-          <div className="flex-1 py-1 text-[12px] text-black">
-            <button
-              type="button"
-              onClick={handleReopenTerminal}
-              className="w-full text-left px-3 py-1.5 hover:bg-[#000080] hover:text-white font-bold cursor-pointer"
-            >
-              Open AYUSH-DOS Prompt
-            </button>
-            <div className="border-t border-[#808080] border-b border-white my-1" />
-            {["ABOUT", "EXPERIENCE", "PROJECTS", "ARSENAL", "MEDIA", "CONTACT"].map((cmd) => (
-              <button
-                key={cmd}
-                type="button"
-                onClick={() => runCommand(cmd, true)}
-                className="w-full text-left px-3 py-1 hover:bg-[#000080] hover:text-white cursor-pointer"
-              >
-                {cmd}
-              </button>
-            ))}
-            <div className="border-t border-[#808080] border-b border-white my-1" />
-            <a
-              href={PORTFOLIO_DATA.personal.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block px-3 py-1 hover:bg-[#000080] hover:text-white"
-            >
-              Resume (PDF)
-            </a>
-            <a
-              href={PORTFOLIO_DATA.personal.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block px-3 py-1 hover:bg-[#000080] hover:text-white"
-            >
-              GitHub
-            </a>
-            <a
-              href={PORTFOLIO_DATA.personal.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block px-3 py-1 hover:bg-[#000080] hover:text-white"
-            >
-              LinkedIn
-            </a>
-            <a
-              href={`mailto:${PORTFOLIO_DATA.personal.email}`}
-              className="block px-3 py-1 hover:bg-[#000080] hover:text-white"
-            >
-              Email
-            </a>
-          </div>
         </div>
       )}
-
-      {/* Win95 Bottom Taskbar */}
-      <div
-        className="h-[32px] w-full bg-[#C0C0C0] border-t-2 border-white px-1 flex items-center justify-between gap-2 z-30 shrink-0"
-        role="region"
-        aria-label="Desktop taskbar"
-      >
-        <div className="flex items-center gap-1.5 min-w-0">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setStartMenuOpen((prev) => !prev);
-            }}
-            className={`${
-              startMenuOpen ? "win95-sunken font-bold" : "win95-btn font-bold"
-            } h-[24px] px-2 flex items-center gap-1.5 text-[11px] text-black cursor-pointer shrink-0`}
-            aria-expanded={startMenuOpen}
-            aria-label="Open AYUSH menu"
-          >
-            <DosPromptLogoIcon size={14} />
-            <span>Start</span>
-          </button>
-
-          <div className="w-[2px] h-[22px] border-l border-[#808080] border-r border-white" aria-hidden="true" />
-
-          {windowState !== "closed" ? (
-            <button
-              type="button"
-              onClick={() =>
-                setWindowState((prev) => (prev === "minimized" ? "normal" : "minimized"))
-              }
-              className={`${
-                isWindowVisible ? "win95-sunken bg-[#DFDFDF] font-bold" : "win95-btn"
-              } h-[24px] px-2.5 flex items-center gap-1.5 text-[11px] text-black cursor-pointer truncate max-w-[190px]`}
-            >
-              <DosPromptLogoIcon size={14} />
-              <span className="truncate">AYUSH-DOS Prompt</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleReopenTerminal}
-              className="win95-btn h-[24px] px-2.5 flex items-center gap-1.5 text-[11px] text-[#000080] font-bold cursor-pointer"
-            >
-              <DosPromptLogoIcon size={14} />
-              <span>Reopen AYUSH-DOS Prompt</span>
-            </button>
-          )}
-        </div>
-
-        {/* System Clock Tray */}
-        <div className="win95-sunken h-[24px] px-2.5 flex items-center gap-2 text-[11px] text-black shrink-0">
-          <span className="inline-block w-2 h-2 bg-[#008000]" aria-hidden="true" />
-          <span>{clockText || "--:--"}</span>
-        </div>
-      </div>
     </div>
   );
 }
