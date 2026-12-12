@@ -93,7 +93,7 @@ const BOOT_SEQUENCE_LINES = [
   "Loading AYUSH-DOS Command Interpreter & Portfolio Modules ... READY",
 ];
 
-type WindowState = "normal" | "maximized" | "closed";
+type WindowState = "maximized" | "minimized" | "closed";
 
 export default function Win95Desktop() {
   const [windowState, setWindowState] = useState<WindowState>("maximized");
@@ -147,17 +147,20 @@ export default function Win95Desktop() {
   const hasScrolledBootRef = useRef(false);
 
   const activeTheme = CONSOLE_THEMES[themeIndex];
-  const isWindowVisible = windowState === "normal" || windowState === "maximized";
+  const isWindowVisible = windowState === "maximized";
 
   // Lock background page scroll while MS-DOS window is open
   useEffect(() => {
     if (typeof document === "undefined") return;
     if (isWindowVisible) {
+      document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
     } else {
+      document.documentElement.style.overflow = "";
       document.body.style.overflow = "";
     }
     return () => {
+      document.documentElement.style.overflow = "";
       document.body.style.overflow = "";
     };
   }, [isWindowVisible]);
@@ -259,7 +262,7 @@ export default function Win95Desktop() {
       if (bootStage === "booting") {
         setBootStage("ready");
       }
-      if (windowState === "closed") {
+      if (windowState === "minimized" || windowState === "closed") {
         setWindowState("maximized");
       }
 
@@ -389,14 +392,11 @@ export default function Win95Desktop() {
     try {
       if (!document.fullscreenElement && overlayRef.current?.requestFullscreen) {
         await overlayRef.current.requestFullscreen();
-        setWindowState("maximized");
       } else if (document.fullscreenElement && document.exitFullscreen) {
         await document.exitFullscreen();
-      } else {
-        setWindowState((prev) => (prev === "maximized" ? "normal" : "maximized"));
       }
     } catch {
-      setWindowState((prev) => (prev === "maximized" ? "normal" : "maximized"));
+      // Fullscreen blocked or unsupported
     }
   };
 
@@ -448,23 +448,14 @@ export default function Win95Desktop() {
       {isWindowVisible && (
         <div
           ref={overlayRef}
-          className={`fixed inset-0 z-30 flex items-center justify-center bg-black/55 ${
-            windowState === "maximized" ? "p-0" : "p-0 sm:p-6"
-          }`}
+          className="fixed inset-0 z-30 flex items-center justify-center bg-black/55 p-0"
         >
           <section
             aria-label="AYUSH-DOS Prompt Window"
-            className={`win95-outset bg-[#C0C0C0] flex flex-col font-win95 p-0.5 ${
-              windowState === "maximized"
-                ? "w-full h-[100dvh]"
-                : "w-full h-[100dvh] sm:w-[calc(100%-32px)] sm:max-w-[980px] sm:h-[84dvh] sm:max-h-[760px]"
-            }`}
+            className="win95-outset bg-[#C0C0C0] flex flex-col font-win95 p-0.5 w-full h-[100dvh]"
           >
             {/* 1. Win95 Navy Title Bar */}
             <header
-              onDoubleClick={() =>
-                setWindowState((prev) => (prev === "maximized" ? "normal" : "maximized"))
-              }
               className="bg-[#000080] text-white px-1.5 py-1 flex items-center justify-between gap-2 shrink-0 select-none"
             >
               <div className="flex items-center gap-1.5 min-w-0">
@@ -477,24 +468,22 @@ export default function Win95Desktop() {
               <div className="flex items-center gap-0.5 shrink-0">
                 <button
                   type="button"
-                  disabled
-                  aria-disabled="true"
-                  title="Minimize (disabled)"
-                  aria-label="Minimize AYUSH-DOS Prompt (disabled)"
-                  className="win95-btn w-[18px] h-[16px] flex items-center justify-center leading-none opacity-80 pointer-events-none select-none"
+                  onClick={() => setWindowState("minimized")}
+                  title="Minimize"
+                  aria-label="Minimize AYUSH-DOS Prompt"
+                  className="win95-btn w-[18px] h-[16px] flex items-center justify-center text-black font-bold text-[11px] leading-none cursor-pointer"
                 >
-                  <span className="translate-y-[2px] block w-[8px] h-[2px] bg-[#808080] shadow-[1px_1px_0px_#ffffff]" />
+                  <span className="translate-y-[2px] block w-[8px] h-[2px] bg-black" />
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    setWindowState((prev) => (prev === "maximized" ? "normal" : "maximized"))
-                  }
-                  title={windowState === "maximized" ? "Restore" : "Maximize"}
-                  aria-label={windowState === "maximized" ? "Restore window" : "Maximize window"}
-                  className="win95-btn w-[18px] h-[16px] flex items-center justify-center text-black font-bold text-[10px] leading-none cursor-pointer"
+                  disabled
+                  aria-disabled="true"
+                  title="Maximize / Restore Down (disabled)"
+                  aria-label="Maximize or Restore Down (disabled)"
+                  className="win95-btn w-[18px] h-[16px] flex items-center justify-center text-[#808080] [text-shadow:1px_1px_0px_#ffffff] font-bold text-[10px] leading-none opacity-80 pointer-events-none select-none"
                 >
-                  {windowState === "maximized" ? "❐" : "□"}
+                  ❐
                 </button>
                 <button
                   type="button"
