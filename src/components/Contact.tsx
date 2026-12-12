@@ -9,7 +9,7 @@ interface ProjectedSegment {
   front: boolean;
 }
 
-const GLOBE_RADIUS = 108;
+const GLOBE_RADIUS = 118.5;
 const GLOBE_CENTER = 120;
 const DEG = Math.PI / 180;
 
@@ -156,12 +156,12 @@ export default function Contact() {
           </h2>
         </div>
 
-        {/* Tilted 3D Wireframe Earth Globe + Horizontal Translucent Blue Ribbon */}
-        <div className="max-w-5xl mx-auto relative flex flex-col md:flex-row items-center min-h-[210px] sm:min-h-[224px]">
-          {/* Horizontal Translucent Blue Ribbon starting behind the center of the globe */}
+        {/* Tilted 3D Wireframe Earth Globe + Horizontal Translucent Blue Ribbon matching Globe Diameter */}
+        <div className="max-w-5xl mx-auto relative flex flex-col md:flex-row items-center min-h-[210px] md:min-h-0 md:h-[224px]">
+          {/* Horizontal Translucent Blue Ribbon exact-height matched to tilted globe diameter */}
           <div
             aria-hidden="true"
-            className="hidden md:block absolute left-[112px] right-0 inset-y-0 bg-[linear-gradient(90deg,rgba(24,78,158,0.52)_0%,rgba(20,58,132,0.34)_52%,rgba(16,44,110,0.08)_86%,transparent_100%)] pointer-events-none"
+            className="hidden md:block absolute left-[112px] right-0 top-[1.5px] bottom-[1.5px] bg-[linear-gradient(90deg,rgba(24,78,158,0.52)_0%,rgba(20,58,132,0.34)_52%,rgba(16,44,110,0.08)_86%,transparent_100%)] pointer-events-none"
           />
 
           {/* True 3D-Projected Tilted Earth Wireframe SVG */}
@@ -172,11 +172,11 @@ export default function Contact() {
             <svg viewBox="0 0 240 240" className="w-full h-full" fill="none">
               <defs>
                 <clipPath id="patr-earth-clip">
-                  <circle cx="120" cy="120" r="108.5" />
+                  <circle cx="120" cy="120" r="119" />
                 </clipPath>
               </defs>
               {/* Outer silhouette */}
-              <circle cx="120" cy="120" r="108" stroke="#ffffff" strokeWidth="1.4" opacity="0.96" />
+              <circle cx="120" cy="120" r="118.5" stroke="#ffffff" strokeWidth="1.4" opacity="0.96" />
               <g clipPath="url(#patr-earth-clip)">
                 {/* Back hemisphere grid (subtle depth behind front lines) */}
                 {PRIMARY_GLOBE_SEGMENTS.filter((s) => !s.front).map((seg, idx) => (

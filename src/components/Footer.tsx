@@ -11,6 +11,151 @@ const VERSES = [
   "the end is the beginning. and the beginning is the end.",
 ];
 
+const HORIZON_Y = 284;
+const SCENE_WIDTH = 1440;
+
+function gaussian(x: number, mu: number, sigma: number) {
+  const d = (x - mu) / sigma;
+  return Math.exp(-0.5 * d * d);
+}
+
+// Sculpted 3D mountain heightfield matching Image 2 (tall left peak, deep central pass, rolling peaks in front of globe)
+function mountainTerrainY(x: number, depthT: number): number {
+  const u = x / SCENE_WIDTH;
+
+  const skylineHeight =
+    26 * gaussian(u, 0.03, 0.08) +
+    48 * gaussian(u, 0.16, 0.09) +
+    152 * gaussian(u, 0.305, 0.072) + // tall dramatic left mountain peak
+    76 * gaussian(u, 0.56, 0.095) + // mid shoulder
+    114 * gaussian(u, 0.725, 0.088) + // rounded peak sitting right in front of the rising globe
+    56 * gaussian(u, 0.94, 0.085);
+
+  // Foreground foothill undulations across the slope (create overlapping 3D ridges on descent)
+  const foothillWaves =
+    Math.sin(depthT * Math.PI) *
+    (36 * gaussian(u, 0.22, 0.08) +
+      42 * gaussian(u, 0.43, 0.075) +
+      34 * gaussian(u, 0.62, 0.07) +
+      28 * gaussian(u, 0.84, 0.08));
+
+  const slopeEnvelope = Math.pow(1 - depthT, 1.18);
+  const y = HORIZON_Y - skylineHeight * slopeEnvelope - foothillWaves;
+  return Math.min(HORIZON_Y, Math.max(92, y));
+}
+
+interface MountainBand {
+  fillPath: string;
+  ridgePath: string;
+  ribPaths: string[];
+  depthT: number;
+}
+
+function projectTerrainX(x: number, depthT: number): number {
+  return 720 + (x - 720) * (1 + depthT * 0.16);
+}
+
+function buildMountainBands(): MountainBand[] {
+  const zSteps = [0, 0.08, 0.17, 0.27, 0.38, 0.49, 0.61, 0.73, 0.85, 0.96];
+  const xStep = 24;
+  const xs: number[] = [];
+  for (let x = -120; x <= SCENE_WIDTH + 120; x += xStep) {
+    xs.push(x);
+  }
+
+  return zSteps.map((z, idx) => {
+    const pts = xs.map((x) => ({
+      x: projectTerrainX(x, z),
+      y: mountainTerrainY(x, z),
+    }));
+    const ridgeCmds = pts.map(
+      (p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`
+    );
+    const ridgePath = ridgeCmds.join(" ");
+    const fillPath = `${ridgePath} L${SCENE_WIDTH + 260} ${HORIZON_Y} L-260 ${HORIZON_Y} Z`;
+
+    const ribPaths: string[] = [];
+    if (idx < zSteps.length - 1) {
+      const nextZ = zSteps[idx + 1];
+      for (let i = 0; i < xs.length; i++) {
+        const baseX = xs[i];
+        const x0 = pts[i].x;
+        const y0 = pts[i].y;
+        const x1 = projectTerrainX(baseX, nextZ);
+        const y1 = mountainTerrainY(baseX, nextZ);
+        ribPaths.push(
+          `M${x0.toFixed(1)} ${y0.toFixed(1)} L${x1.toFixed(1)} ${y1.toFixed(1)}`
+        );
+      }
+    }
+
+    return { fillPath, ridgePath, ribPaths, depthT: z };
+  });
+}
+
+function buildHorizonGlobeGrid(): string[] {
+  const cx = 1005;
+  const cy = 166;
+  const r = 136;
+  const deg = Math.PI / 180;
+  const pitch = 22 * deg;
+  const roll = 11 * deg;
+
+  const proj = (latDeg: number, lonDeg: number) => {
+    const lat = latDeg * deg;
+    const lon = lonDeg * deg;
+    const cosL = Math.cos(lat);
+    const x0 = r * cosL * Math.cos(lon);
+    const y0 = -r * Math.sin(lat);
+    const z0 = r * cosL * Math.sin(lon);
+
+    const y1 = y0 * Math.cos(pitch) - z0 * Math.sin(pitch);
+    const z1 = y0 * Math.sin(pitch) + z0 * Math.cos(pitch);
+
+    const x2 = x0 * Math.cos(roll) - y1 * Math.sin(roll);
+    const y2 = x0 * Math.sin(roll) + y1 * Math.cos(roll);
+    return { x: cx + x2, y: cy + y2, z: z1 };
+  };
+
+  const paths: string[] = [];
+  // Latitude parallels
+  for (const lat of [-60, -35, -12, 12, 35, 60]) {
+    const seg: string[] = [];
+    let drawing = false;
+    for (let lon = 0; lon <= 360; lon += 5) {
+      const p = proj(lat, lon);
+      if (p.z >= -8) {
+        seg.push(`${drawing ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+        drawing = true;
+      } else {
+        drawing = false;
+      }
+    }
+    if (seg.length > 1) paths.push(seg.join(" "));
+  }
+
+  // Longitude meridians converging toward upper pole cap
+  for (let lon = 0; lon < 360; lon += 30) {
+    const seg: string[] = [];
+    let drawing = false;
+    for (let lat = -88; lat <= 88; lat += 4) {
+      const p = proj(lat, lon);
+      if (p.z >= -8) {
+        seg.push(`${drawing ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+        drawing = true;
+      } else {
+        drawing = false;
+      }
+    }
+    if (seg.length > 1) paths.push(seg.join(" "));
+  }
+
+  return paths;
+}
+
+const MOUNTAIN_BANDS = buildMountainBands();
+const HORIZON_GLOBE_PATHS = buildHorizonGlobeGrid();
+
 export default function Footer() {
   const [verseIndex, setVerseIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -67,106 +212,113 @@ export default function Footer() {
         {/* Starry sky layer behind mountains */}
         <div className="absolute inset-0 patr-starfield opacity-55 pointer-events-none" />
 
-        {/* Wireframe Horizon Scene SVG */}
+        {/* Wireframe Horizon Scene SVG (Sculpted 3D terrain mesh + horizon globe matching Image 2) */}
         <svg
           viewBox="0 0 1440 340"
-          className="w-full h-[180px] sm:h-[260px] md:h-[310px] block relative z-10"
+          className="w-full h-[200px] sm:h-[280px] md:h-[330px] block relative z-10"
           preserveAspectRatio="xMidYMax slice"
           fill="none"
         >
           <defs>
-            <radialGradient id="risingGlobeGlow" cx="50%" cy="62%" r="52%">
-              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.95" />
-              <stop offset="55%" stopColor="#1d4ed8" stopOpacity="0.72" />
-              <stop offset="100%" stopColor="#08164f" stopOpacity="0.25" />
-            </radialGradient>
+            <linearGradient id="risingGlobeFill" x1="0.5" y1="0" x2="0.5" y2="1">
+              <stop offset="0%" stopColor="#0a1f63" stopOpacity="0.22" />
+              <stop offset="45%" stopColor="#0e4ea8" stopOpacity="0.52" />
+              <stop offset="85%" stopColor="#0284c7" stopOpacity="0.82" />
+              <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.92" />
+            </linearGradient>
             <linearGradient id="meteorLeft" x1="0" y1="0" x2="1" y2="0.6">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
               <stop offset="100%" stopColor="#bae6fd" stopOpacity="0.85" />
             </linearGradient>
             <linearGradient id="horizonBeamGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#1e3a8a" stopOpacity="0.3" />
-              <stop offset="25%" stopColor="#60a5fa" stopOpacity="0.95" />
-              <stop offset="50%" stopColor="#bae6fd" stopOpacity="1" />
-              <stop offset="75%" stopColor="#60a5fa" stopOpacity="0.95" />
-              <stop offset="100%" stopColor="#1e3a8a" stopOpacity="0.3" />
+              <stop offset="0%" stopColor="#1e3a8a" stopOpacity="0.35" />
+              <stop offset="22%" stopColor="#60a5fa" stopOpacity="0.92" />
+              <stop offset="50%" stopColor="#e0f2fe" stopOpacity="1" />
+              <stop offset="78%" stopColor="#60a5fa" stopOpacity="0.92" />
+              <stop offset="100%" stopColor="#1e3a8a" stopOpacity="0.35" />
             </linearGradient>
+            <filter id="horizonMistBlur" x="-5%" y="-150%" width="110%" height="400%">
+              <feGaussianBlur stdDeviation="5" />
+            </filter>
+            <clipPath id="aboveHorizonClip">
+              <rect x="0" y="0" width="1440" height={HORIZON_Y} />
+            </clipPath>
           </defs>
 
-          {/* Subtle shooting stars / meteors in starry sky (from Image 5) */}
-          <line x1="120" y1="138" x2="178" y2="112" stroke="url(#meteorLeft)" strokeWidth="2.5" strokeLinecap="round" />
-          <line x1="1150" y1="95" x2="1235" y2="56" stroke="url(#meteorLeft)" strokeWidth="2.8" strokeLinecap="round" />
+          {/* Subtle shooting stars / meteors in starry sky */}
+          <line x1="120" y1="138" x2="178" y2="112" stroke="url(#meteorLeft)" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="1175" y1="92" x2="1255" y2="54" stroke="url(#meteorLeft)" strokeWidth="2.6" strokeLinecap="round" />
 
-          {/* Glowing Blue Wireframe Sphere rising behind Mountain Ridge */}
-          <g>
-            <circle cx="980" cy="185" r="118" fill="url(#risingGlobeGlow)" />
-            <circle cx="980" cy="185" r="118" stroke="#60a5fa" strokeWidth="1.2" opacity="0.85" />
-            <ellipse cx="980" cy="185" rx="38" ry="118" stroke="#93c5fd" strokeWidth="0.85" opacity="0.55" />
-            <ellipse cx="980" cy="185" rx="76" ry="118" stroke="#93c5fd" strokeWidth="0.85" opacity="0.5" />
-            <ellipse cx="980" cy="185" rx="102" ry="118" stroke="#93c5fd" strokeWidth="0.7" opacity="0.4" />
-            <ellipse cx="980" cy="185" rx="118" ry="26" stroke="#bae6fd" strokeWidth="0.8" opacity="0.48" />
-            <ellipse cx="980" cy="185" rx="118" ry="62" stroke="#bae6fd" strokeWidth="0.8" opacity="0.42" />
-            <line x1="862" y1="185" x2="1098" y2="185" stroke="#bae6fd" strokeWidth="0.85" opacity="0.55" />
+          {/* Rising Blue Wireframe Globe clipped cleanly above the horizon line */}
+          <g clipPath="url(#aboveHorizonClip)">
+            <circle cx="1005" cy="166" r="136" fill="url(#risingGlobeFill)" />
+            <circle cx="1005" cy="166" r="136" stroke="#38bdf8" strokeWidth="1.2" opacity="0.65" />
+            {HORIZON_GLOBE_PATHS.map((d, i) => (
+              <path
+                key={`hg-${i}`}
+                d={d}
+                stroke="#7dd3fc"
+                strokeWidth="0.9"
+                opacity="0.44"
+              />
+            ))}
           </g>
 
-          {/* Dark opaque mountain silhouette backing so globe sinks smoothly behind ridge */}
-          <path
-            d="M0 245 Q 140 218, 250 185 T 470 155 Q 610 175, 740 205 T 960 180 Q 1120 150, 1260 205 T 1440 232 L 1440 286 L 0 286 Z"
-            fill="#030724"
+          {/* Painter's-algorithm Back-to-Front 3D Wireframe Mountain Terrain Mesh */}
+          <g clipPath="url(#aboveHorizonClip)">
+            {MOUNTAIN_BANDS.map((band, idx) => (
+              <g key={`mband-${idx}`}>
+                {/* Opaque fill occludes globe & lower rear valley lines behind foreground ridges */}
+                <path d={band.fillPath} fill="#040826" />
+                {band.ribPaths.map((rib, rIdx) => (
+                  <path
+                    key={`mrib-${idx}-${rIdx}`}
+                    d={rib}
+                    stroke="#3b82f6"
+                    strokeWidth="0.65"
+                    opacity={0.28 + (1 - band.depthT) * 0.14}
+                  />
+                ))}
+                <path
+                  d={band.ridgePath}
+                  stroke={idx === 0 ? "#93c5fd" : "#60a5fa"}
+                  strokeWidth={idx === 0 ? "1.15" : "0.75"}
+                  opacity={idx === 0 ? 0.65 : 0.34 + (1 - band.depthT) * 0.18}
+                />
+              </g>
+            ))}
+          </g>
+
+          {/* Diffused Horizon Mist & Glowing Floor Seam */}
+          <rect
+            x="0"
+            y={HORIZON_Y - 4}
+            width="1440"
+            height="10"
+            fill="url(#horizonBeamGrad)"
+            filter="url(#horizonMistBlur)"
+            opacity="0.85"
           />
+          <rect x="0" y={HORIZON_Y - 1} width="1440" height="2.5" fill="url(#horizonBeamGrad)" opacity="0.9" />
 
-          {/* Dense Layered 3D Wireframe Mountain Contour Ridges */}
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((layer) => {
-            const dy = layer * 10;
-            const amp = 1 - layer * 0.08;
-            return (
-              <path
-                key={`ridge-${layer}`}
-                d={`M0 ${252 + dy * 0.4} Q 160 ${210 + dy * 0.6}, 340 ${178 + dy * 0.85 * amp} T 680 ${192 + dy * 0.7} T 1040 ${175 + dy * 0.85 * amp} T 1440 ${235 + dy * 0.45}`}
-                stroke={layer < 3 ? "#60a5fa" : "#2a3bff"}
-                strokeWidth={layer === 0 ? "1.3" : "0.85"}
-                opacity={0.78 - layer * 0.07}
-              />
-            );
-          })}
-
-          {/* Wireframe Mountain Vertical/Diagonal Cross Ribs */}
-          {Array.from({ length: 28 }).map((_, i) => {
-            const x = i * 54 - 10;
-            const peakOffset = Math.sin(i * 0.48) * 32;
-            return (
-              <path
-                key={`rib-${i}`}
-                d={`M${x} 285 Q ${x + 14} ${235 - peakOffset}, ${x + 28} ${190 - peakOffset * 0.8}`}
-                stroke="#3b82f6"
-                strokeWidth="0.7"
-                opacity="0.4"
-              />
-            );
-          })}
-
-          {/* Glowing Horizontal Horizon Floor Divider Beam */}
-          <rect x="0" y="282" width="1440" height="4" fill="url(#horizonBeamGrad)" />
-          <rect x="0" y="276" width="1440" height="14" fill="#38bdf8" opacity="0.18" />
-
-          {/* Perspective Grid Lines fading seamlessly into Pure Black #000000 */}
+          {/* Perspective Floor Grid Lines fading seamlessly into Pure Black #000000 */}
           {Array.from({ length: 19 }).map((_, i) => {
             const offset = (i - 9) * 95;
             return (
               <line
                 key={`pgrid-${i}`}
                 x1={720 + offset * 0.65}
-                y1="286"
+                y1={HORIZON_Y + 2}
                 x2={720 + offset * 1.45}
                 y2="340"
                 stroke="#2563eb"
                 strokeWidth="0.9"
-                opacity="0.32"
+                opacity="0.28"
               />
             );
           })}
-          <line x1="0" y1="302" x2="1440" y2="302" stroke="#1d4ed8" strokeWidth="0.8" opacity="0.28" />
-          <line x1="0" y1="322" x2="1440" y2="322" stroke="#1d4ed8" strokeWidth="0.7" opacity="0.18" />
+          <line x1="0" y1="302" x2="1440" y2="302" stroke="#1d4ed8" strokeWidth="0.8" opacity="0.24" />
+          <line x1="0" y1="322" x2="1440" y2="322" stroke="#1d4ed8" strokeWidth="0.7" opacity="0.14" />
         </svg>
       </div>
 
