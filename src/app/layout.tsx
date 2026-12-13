@@ -41,9 +41,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark overflow-x-hidden w-full max-w-full">
+    <html lang="en" className="dark overflow-x-hidden w-full max-w-full select-none">
       <head />
-      <body className="bg-cyber-bg text-cyber-text antialiased selection:bg-cyber-green selection:text-cyber-bg min-h-screen overflow-x-hidden w-full max-w-full">
+      <body className="bg-cyber-bg text-cyber-text antialiased selection:bg-cyber-green selection:text-cyber-bg min-h-screen overflow-x-hidden w-full max-w-full select-none">
         {children}
       </body>
     </html>

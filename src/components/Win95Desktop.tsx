@@ -23,7 +23,6 @@ import Footer from "./Footer";
 import Win95GameWindow, { PixelGameId, PIXEL_GAMES_META } from "./Win95Games";
 import {
   DosPromptLogoIcon,
-  FolderPixelIcon,
   CopyToolbarIcon,
   FullscreenToolbarIcon,
   CrtToolbarIcon,
@@ -83,7 +82,6 @@ const MENU_COMMANDS = [
   { label: "EXPERIENCE", cmd: "EXPERIENCE" },
   { label: "PROJECTS", cmd: "PROJECTS" },
   { label: "ARSENAL", cmd: "ARSENAL" },
-  { label: "CONTACT", cmd: "CONTACT" },
   { label: "CLS", cmd: "CLS" },
 ];
 
@@ -104,7 +102,6 @@ type WindowState = "maximized" | "minimized" | "closed";
 export default function Win95Desktop() {
   const [windowState, setWindowState] = useState<WindowState>("maximized");
   const [startMenuOpen, setStartMenuOpen] = useState(false);
-  const [gamesSubmenuOpen, setGamesSubmenuOpen] = useState(false);
   const [activeGame, setActiveGame] = useState<PixelGameId | null>(null);
   const [clockText, setClockText] = useState("");
 
@@ -205,7 +202,6 @@ export default function Win95Desktop() {
       }
       if (e.key === "Escape" && startMenuOpen) {
         setStartMenuOpen(false);
-        setGamesSubmenuOpen(false);
       }
     };
     window.addEventListener("keydown", handleGlobalKey);
@@ -409,11 +405,10 @@ export default function Win95Desktop() {
 
   return (
     <div
-      className="min-h-screen w-full max-w-full overflow-x-hidden patr-cosmic-bg text-cyber-text relative"
+      className="min-h-screen w-full max-w-full overflow-x-hidden patr-cosmic-bg text-cyber-text relative select-none"
       onClick={() => {
         if (startMenuOpen) {
           setStartMenuOpen(false);
-          setGamesSubmenuOpen(false);
         }
       }}
     >
@@ -611,7 +606,7 @@ export default function Win95Desktop() {
               <div
                 ref={consoleRef}
                 onClick={focusPrompt}
-                className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar p-2.5 sm:p-4 font-dos text-[13px] sm:text-[15px] leading-[1.4] select-text space-y-4 relative z-0"
+                className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar p-2.5 sm:p-4 font-dos text-[13px] sm:text-[15px] leading-[1.4] select-none space-y-4 relative z-0"
                 style={consoleFontSizeStyle}
                 role="log"
                 aria-live="polite"
@@ -709,88 +704,20 @@ export default function Win95Desktop() {
         />
       )}
 
-      {/* Win95 Start Menu */}
+      {/* Win95 Start Menu (Pixel Games shifted directly into Start Menu) */}
       {startMenuOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed bottom-[32px] left-1 z-50 flex items-end"
+          className="fixed bottom-[32px] left-1 z-50 flex items-end select-none"
           role="menu"
           aria-label="MS-DOS Start Menu"
         >
-          <div className="win95-outset bg-[#C0C0C0] w-[225px] flex">
+          <div className="win95-outset bg-[#C0C0C0] w-[205px] flex">
             <div className="w-[24px] bg-[#000080] text-[#C0C0C0] flex items-end justify-center pb-2 font-bold text-[11px] tracking-widest select-none">
               <span className="[writing-mode:vertical-rl] rotate-180">MS-DOS</span>
             </div>
 
             <div className="flex-1 py-1 text-[12px] text-black font-win95">
-              {/* Programs & Games */}
-              <div>
-                <button
-                  type="button"
-                  onMouseEnter={() => setGamesSubmenuOpen(true)}
-                  onClick={() => setGamesSubmenuOpen((v) => !v)}
-                  aria-expanded={gamesSubmenuOpen}
-                  className={`w-full text-left px-2.5 py-1.5 flex items-center justify-between gap-2 cursor-pointer ${
-                    gamesSubmenuOpen
-                      ? "bg-[#000080] text-white"
-                      : "hover:bg-[#000080] hover:text-white"
-                  }`}
-                >
-                  <span className="flex items-center gap-2 font-bold">
-                    <FolderPixelIcon size={16} />
-                    <span>Games (Pixel)</span>
-                  </span>
-                  <span className="text-[10px]">▸</span>
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  handleReopenTerminal();
-                  setStartMenuOpen(false);
-                  setGamesSubmenuOpen(false);
-                }}
-                className="w-full text-left px-2.5 py-1.5 hover:bg-[#000080] hover:text-white flex items-center gap-2 font-bold cursor-pointer"
-              >
-                <DosPromptLogoIcon size={16} />
-                <span>MS-DOS Prompt</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setWindowState("closed");
-                  setStartMenuOpen(false);
-                  setGamesSubmenuOpen(false);
-                }}
-                className="w-full text-left px-2.5 py-1 hover:bg-[#000080] hover:text-white cursor-pointer"
-              >
-                View Live Feed &amp; Contact
-              </button>
-
-              <div className="border-t border-[#808080] border-b border-white my-1" />
-
-              {["EXPERIENCE", "PROJECTS", "ARSENAL", "CONTACT"].map((cmd) => (
-                <button
-                  key={cmd}
-                  type="button"
-                  onClick={() => {
-                    runCommand(cmd, true);
-                    setStartMenuOpen(false);
-                    setGamesSubmenuOpen(false);
-                  }}
-                  className="w-full text-left px-2.5 py-1 hover:bg-[#000080] hover:text-white cursor-pointer"
-                >
-                  {cmd}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Cascading Games Submenu (no vertical layout shift on hover/tap) */}
-          {gamesSubmenuOpen && (
-            <div className="win95-outset bg-[#C0C0C0] w-[160px] sm:w-[180px] py-1 text-[12px] text-black font-win95 mb-[120px] -ml-[26px] sm:-ml-[2px]">
               {PIXEL_GAMES_META.map((game) => (
                 <button
                   key={game.id}
@@ -798,7 +725,6 @@ export default function Win95Desktop() {
                   onClick={() => {
                     setActiveGame(game.id);
                     setStartMenuOpen(false);
-                    setGamesSubmenuOpen(false);
                   }}
                   className="w-full text-left px-2.5 py-1.5 hover:bg-[#000080] hover:text-white flex items-center gap-2 cursor-pointer"
                 >
@@ -808,8 +734,21 @@ export default function Win95Desktop() {
                   <span>{game.title}</span>
                 </button>
               ))}
+
+              <div className="border-t border-[#808080] border-b border-white my-1" />
+
+              <button
+                type="button"
+                onClick={() => {
+                  runCommand("CONTACT", true);
+                  setStartMenuOpen(false);
+                }}
+                className="w-full text-left px-2.5 py-1 hover:bg-[#000080] hover:text-white cursor-pointer"
+              >
+                CONTACT
+              </button>
             </div>
-          )}
+          </div>
         </div>
       )}
 
@@ -825,10 +764,7 @@ export default function Win95Desktop() {
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setStartMenuOpen((prev) => {
-                if (prev) setGamesSubmenuOpen(false);
-                return !prev;
-              });
+              setStartMenuOpen((prev) => !prev);
             }}
             className={`${
               startMenuOpen ? "win95-sunken bg-[#DFDFDF]" : "win95-btn"
