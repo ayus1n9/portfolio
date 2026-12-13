@@ -37,7 +37,7 @@ export const PORTFOLIO_DATA = {
     location: "Amaravati, India",
     email: "ayusingh0416@gmail.com",
     github: "https://github.com/ayus1n9",
-    linkedin: "https://linkedin.com/in/ayus1n9",
+    linkedin: "https://www.linkedin.com/in/ayus1ngh",
     resumeUrl: "/resume.pdf",
     headline: "Building tools. Investigating threats. Engineering security.",
     quickStats: [
