@@ -470,7 +470,7 @@ export default function DosOutputRenderer({
                 rel="noopener noreferrer"
                 className="px-3 py-1.5 bg-[#1a1a1a] border border-white text-white hover:bg-white hover:text-black font-bold underline"
               >
-                GITHUB ({PORTFOLIO_DATA.personal.github})
+                GITHUB
               </a>
               <a
                 href={`mailto:${PORTFOLIO_DATA.personal.email}`}
@@ -484,7 +484,7 @@ export default function DosOutputRenderer({
                 rel="noopener noreferrer"
                 className="px-3 py-1.5 bg-[#1a1a1a] border border-[#55FFFF] text-[#55FFFF] hover:bg-[#55FFFF] hover:text-black font-bold underline"
               >
-                LINKEDIN ({PORTFOLIO_DATA.personal.linkedin})
+                LINKEDIN
               </a>
             </div>
             <div className="text-[#55FF55]">
